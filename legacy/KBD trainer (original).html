@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KBD rhythm trainer</title>
+<meta name="claude:search" content="A playable practice simulator for the Tekken 8 backdash, Korean backdash (KBD), wavedash, sidestep, dash block, electric, low parry and throw breaks. The player moves a fighter with keyboard, pad, stick or touch in endless drills or wall to wall laps while a scrolling input lane, a beat and a coach show the timing and name each mistake. Three illustrated stages on a deep crimson page. Also known as a backdash cancel trainer, movement trainer or fighting game rhythm drill.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=Saira:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#3b0d1a;--deep:#270811;--lift:#56182a;--line:#7d3345;--ink:#fbeee3;--soft:#e3bcb5;--acc:#6fe3dc;--accink:#062826;--bad:#ffb199;--sun:#f2704a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Saira,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num,button,.coach b{font-family:"Saira Condensed",Saira,"Arial Narrow",sans-serif}
+h1{font-size:34px;line-height:1.05;margin:0;font-weight:700}
+h2{font-size:28px;line-height:1.1;margin:0 0 6px;font-weight:700}
+p{margin:0 0 12px;max-width:66ch}a{color:var(--acc)}
+.wrap{max-width:1240px;margin:auto;padding-inline:16px}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-block:14px}
+button,select{font-size:18px;font-weight:600;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--deep);color:var(--ink);padding:6px 14px;cursor:pointer}
+select{font:500 16px Saira,sans-serif;width:100%}
+.tech{display:flex;gap:12px;align-items:center;font-weight:600}.tech select{font:700 22px 'Saira Condensed',sans-serif;background:var(--ink);color:var(--deep);border-color:var(--ink);width:auto}
+[hidden]{display:none!important}
+#atk{display:none}@media(pointer:coarse){#atk{display:flex;gap:8px;order:3}}
+button:hover{border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--deep);border-color:var(--ink)}
+#go{background:var(--acc);color:var(--accink);border-color:var(--acc);font-size:21px;font-weight:700;min-width:128px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+#stage{position:relative;background:var(--sun)}
+canvas{display:block;width:100%}#arena{height:clamp(250px,45vh,460px)}#lane{height:150px;background:var(--deep)}
+.hud{position:absolute;inset:12px 0 auto;pointer-events:none}
+.hud .wrap{display:flex;gap:8px}
+.hud div div{font-size:14px;line-height:1.2;background:#270811;padding:6px 12px 8px;border-radius:6px}
+.hud .num{display:block;font-size:clamp(26px,4vw,38px);line-height:1;font-weight:700}
+#gap{margin-left:auto;text-align:right}
+#pop{position:absolute;left:50%;top:clamp(84px,13vh,120px);transform:translateX(-50%);opacity:0;pointer-events:none;text-align:center;padding:4px 22px 8px;border-radius:8px;background:var(--deep);white-space:nowrap}
+@media(min-width:700px){#pop{top:12px}}
+#pop b{display:block;font:700 clamp(34px,5vw,50px)/1.05 "Saira Condensed",sans-serif}#pop span{font-weight:600;font-size:16px}
+#pop.perfect{background:var(--acc);color:var(--accink)}#pop.good{background:var(--ink);color:var(--deep)}#pop.late b,#pop.early b,#pop.miss b{color:var(--bad)}
+.coach{background:var(--lift)}.coach .wrap{padding-block:12px;min-height:80px;display:flex;gap:16px;align-items:center}
+.coach b{font-size:25px;line-height:1.1;display:block}.coach span{color:var(--soft)}
+.coach.bad b{color:var(--bad)}.coach.good b{color:var(--acc)}
+#pad{flex:none;width:72px;height:72px;border-radius:50%;background:var(--deep);border:2px solid var(--line);position:relative;touch-action:none;cursor:pointer}
+#pad i{position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px;border-radius:50%;background:var(--acc)}
+@media(pointer:coarse){#pad{width:148px;height:148px;order:2;margin-left:auto}#pad i{width:52px;height:52px;margin:-26px}}
+.caps{display:flex;gap:8px;flex:none}.caps span{width:74px;height:74px;border-radius:10px;background:var(--deep);border:3px solid var(--line);border-bottom-width:7px;display:grid;place-content:center;text-align:center;font:700 32px/1 "Saira Condensed",sans-serif;color:var(--ink)}
+.caps small{display:block;font:500 13px/1.1 Saira,sans-serif;color:var(--soft);margin-top:3px}
+.caps .want{border-color:var(--acc);color:var(--acc)}.caps .on{background:var(--ink);color:var(--deep);border-bottom-width:3px}.caps .on small{color:var(--deep)}.caps .want.on{background:var(--acc)}
+@media(max-width:520px){.caps span{width:52px;height:60px;font-size:25px}.coach .wrap{flex-wrap:wrap}}
+@media(pointer:fine){.keys #pad{display:none}}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding-block:14px}
+.bar label{display:flex;gap:10px;align-items:center}
+input[type=range]{accent-color:var(--acc);width:170px;height:44px}input[type=checkbox]{accent-color:var(--acc);width:22px;height:22px}
+.check{min-height:44px;cursor:pointer}
+.band{padding-block:36px}.dark{background:var(--deep)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+.row{display:grid;grid-template-columns:118px minmax(0,1fr) 92px;gap:12px;align-items:center;margin-top:12px}
+.track{height:26px;background:var(--lift);position:relative;border-radius:3px}
+.track i{display:block;height:100%;background:var(--ink);border-radius:3px;width:0}
+.track u{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--acc)}
+#reps{display:flex;align-items:flex-end;gap:4px;height:100px;border-bottom:1px solid var(--line);margin-top:20px}
+#reps i{flex:1 1 0;max-width:26px;background:var(--ink);border-radius:2px 2px 0 0}#reps i.x{background:var(--sun)}
+#plan{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}
+#plan button{width:100%;height:100%;text-align:left;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:9px 14px}
+#plan small{font:400 15px/1.35 Saira,sans-serif;color:var(--soft)}#plan em{font-style:normal;color:var(--acc)}
+#plan button[aria-pressed=true] small,#plan button[aria-pressed=true] em{color:var(--deep)}
+ol{margin:14px 0;padding-left:22px}li{margin-bottom:6px}#plan li{margin:0}
+.set{display:grid;gap:14px;margin-top:12px}.set label>span{display:block;margin-bottom:4px;color:var(--soft)}
+.muted{color:var(--soft);font-size:15px}
+</style></head><body>
+<header><div class="wrap"><h1>KBD rhythm trainer</h1>
+<label class="tech">Technique <select id="tech"><optgroup label="Backward"><option value="kbd">Korean backdash</option><option value="bd">Single backdash</option><option value="bs">Backdash into sidestep</option></optgroup><optgroup label="Forward"><option value="fd">Forward dash</option><option value="wd">Wavedash</option><option value="dk">Dash block</option></optgroup><optgroup label="Sideways"><option value="ss">Sidestep</option><option value="sw">Sidewalk</option></optgroup><optgroup label="Attack timing"><option value="iw">Instant while standing</option><option value="ew">Electric (EWGF)</option></optgroup><optgroup label="Defence"><option value="lp">Low parry</option><option value="tb">Throw breaks</option></optgroup></select></label>
+<div class="seg" id="mode"><button data-v="learn">Step by step</button><button data-v="rhythm">Rhythm</button><button data-v="free">Free</button><button data-v="wall">Wall to wall</button><button data-v="test">10 second test</button><button data-v="react">Reaction</button></div></div></header>
+<main>
+<section id="stage"><canvas id="arena" role="img" aria-label="Your fighter backdashing away from an opponent in a dojo at dusk"></canvas>
+<div class="hud"><div class="wrap"><div><span class="num" id="hStreak">0</span>clean in a row</div><div><span class="num" id="hRep">–</span><span id="hRepL">frames per rep</span></div><div id="gap"><span class="num" id="hDist">0.0</span><span id="hDistL">metres back</span></div></div></div>
+<div id="pop" aria-hidden="true"><b></b><span></span></div>
+<canvas id="lane" role="img" aria-label="Input timing lane: target inputs above, your inputs below"></canvas></section>
+<section class="coach" id="coach"><div class="wrap"><div id="caps" class="caps" aria-hidden="true"></div><div id="atk" class="seg"><button data-k="a1">1</button><button data-k="a2">2</button><button data-k="a3">3</button><button data-k="a4">4</button></div><div id="pad" aria-label="Direction pad and live input display"><i></i></div><div aria-live="polite"><b id="cT"></b><span id="cS"></span></div></div></section>
+<section class="bar"><div class="wrap"><button id="go">Start</button>
+<label>Speed <input type="range" id="speed" min="30" max="130" step="5"><b class="num" id="speedV" style="width:52px"></b></label>
+<label class="check"><input type="checkbox" id="easy">Easy mode</label>
+<label class="check"><input type="checkbox" id="auto">Speed up as I improve</label>
+<label class="check"><input type="checkbox" id="guide">Show target lane</label>
+<label class="check"><input type="checkbox" id="sound">Beat</label>
+<label>Stage <select id="scene" style="width:auto"><option value="dojo">Dojo at dusk</option><option value="lab">Training room</option><option value="snow">Snow shrine</option></select></label>
+<button id="side"></button><button id="reset">Reset stats</button></div></section>
+<section class="band dark"><div class="wrap two">
+<div><h2>Where your frames go</h2><p class="muted">Average of your last 8 reps. The teal mark is the target.</p><div id="bars"></div>
+</div><div><h2>Your last 24 reps</h2><p class="muted" id="repsL"></p><div id="reps" role="img" aria-label="Frames per rep for your last 24 reps"></div></div>
+</div></section>
+<section class="band"><div class="wrap"><h2>Build-up plan</h2><p class="muted">Pick a step to load it. It is ticked off when you reach the target.</p><ol id="plan"></ol></div></section>
+<section class="band dark"><div class="wrap two">
+<div><h2 id="howH">How to move your fingers</h2><div class="seg" id="how" style="margin-top:12px"></div><div id="howT"></div>
+<p id="six">Count it in six: <b>1</b> is the dash, <b>2 and 3</b> let it travel, then <b>4, 5, 6</b> are the next three inputs. The next dash lands on 1 again.</p></div>
+<div><h2>Controls and feel</h2><div class="set">
+<div><p class="muted">Arrow keys and WASD both work, and a pad or stick is picked up when you press a button on it. Space starts and stops. The attack keys are my guess at a common layout, so click any key to match your own.</p><div class="seg" id="binds"></div></div>
+<label><span>When left and right are held together (SOCD)</span><select id="socd"><option value="n">Read as neutral</option><option value="l">Last key pressed wins</option></select></label>
+<label><span>Timing offset: <b id="offV"></b> (raise it if you hit the beat but read as late)</span><input type="range" id="off" min="-80" max="80" step="5"></label>
+<p class="muted" id="padS">No controller detected yet.</p></div></div>
+</div></section>
+<section class="band"><div class="wrap"><h2>What this is and is not</h2>
+<p>The input sequence follows the <a href="https://wavu.wiki/t/Backdash_cancel">Wavu Wiki backdash cancel page</a>: back, neutral, back, then down-back, back, neutral, back for every extra dash. The wavedash is forward, neutral, down, down-forward, as in <a href="https://primagames.com/gaming/how-to-wavedash-and-backdash-in-tekken-8">Prima Games' guide</a>. I found no published Tekken 8 frame windows, so the 32 frame backdash, 28 frame forward dash, double-tap window (10 frames, or 20 in easy mode), distances and 24 frame target rhythm are practice values, not game data. Speed slows the whole simulation, so the rhythm stays the same at every pace.</p>
+<p>Electrics need 2 on the same frame as down-forward, as in <a href="https://www.hitboxarcade.com/blogs/hit-box/hb-t8-ewgf">Hit Box's guide</a>. Throw breaks follow the arm rule in <a href="https://www.hotspawn.com/tekken/guide/tekken-8-beginner-series-attacking-and-defending">Hotspawn's guide</a>, with a window of about 20 frames after the grab connects. Sidestep, dash block, instant while standing and low parry windows are practice values too.</p>
+<p>Use it to learn the rhythm, then confirm it in Tekken 8 practice mode with the input display on. This is an unofficial fan tool.</p></div></section>
+</main>
+<script>
+{
+/*ENGINE*/
+const DASH=32,FDASH=28,TAP=10;
+const vel=s=>s<=2?.04:s<=12?.115:s<=18?.115*(18-s)/6:0;
+// cues are offsets in frames from the dash input at 0
+const PAT={kbd:{len:24,cues:[[0,'b'],[12,'db'],[16,'b'],[20,'n']]},bd:{len:48,cues:[[0,'b'],[32,'n'],[40,'b'],[44,'n']]},fd:{len:40,cues:[[0,'f'],[26,'n'],[32,'f'],[36,'n']]},// sequence techniques: offsets count from the last step, which lands on 0
+ ss:{len:28,open:[[-4,'u'],[0,'n']],cues:[[0,'n'],[24,'u']]},
+ sw:{len:36,open:[[-8,'u'],[-4,'n']],cues:[[0,'u'],[18,'n'],[28,'u'],[32,'n']]},
+ bs:{len:52,open:[[-22,'b'],[-18,'n'],[-14,'b'],[-4,'u']],cues:[[0,'n'],[30,'b'],[34,'n'],[38,'b'],[48,'u']]},
+ dk:{len:44,open:[[-16,'f'],[-12,'n'],[-8,'f']],cues:[[0,'b'],[16,'n'],[28,'f'],[32,'n'],[36,'f']]},
+ iw:{len:40,open:[[-7,'d'],[-3,'n']],cues:[[0,'n+2'],[33,'d'],[37,'n']]},
+ ew:{len:48,open:[[-12,'f'],[-8,'n'],[-4,'d']],cues:[[0,'df+2'],[12,'n'],[36,'f'],[40,'n'],[44,'d']]},
+ lp:{len:40,open:[],cues:[[0,'n']]},tb:{len:40,open:[],cues:[[0,'n']]},
+ wd:{len:24,open:[[-12,'f'],[-8,'n'],[-4,'d']],cues:[[0,'df'],[12,'f'],[16,'n'],[20,'d']]}};
+// steps in order, target frames between them, the most allowed, and in-between readings that are harmless
+const SEQ={ss:{steps:['u','n'],gaps:[4],max:[12],alt:1},sw:{steps:['u','n','u'],gaps:[4,4],max:[12,14],alt:1},
+ bs:{steps:['b','n','b','u','n'],gaps:[4,4,10,4],max:[14,14,28,12],pass:{3:['ub','n']}},
+ dk:{steps:['f','n','f','b'],gaps:[4,4,8],max:[14,14,24],pass:{3:['n']}},
+ iw:{steps:['d','n','n+x'],gaps:[4,3],max:[20,10],pass:{1:['db','df']}},
+ ew:{steps:['f','n','d','df+2'],gaps:[4,4,4],max:[14,14,16]},lp:{steps:[]},tb:{steps:[]}};
+const dirOf=q=>q.split('+')[0],btnOf=q=>q.split('+')[1]||'';
+const down=d=>d[0]==='d',up=d=>d[0]==='u',main=tech=>tech==='fd'||tech==='wd'?'f':'b',opening=tech=>PAT[tech].open||[[-8,main(tech)],[-4,'n']];
+// x is metres moved backward. tech decides which dash is scored; the other direction still works
+class Sim{
+ constructor(tech,tap=TAP){this.tap=tap;this.t=0;this.dir='n';this.since=0;this.hist=[];this.state='stand';this.st=0;this.x=0;this.max=null;this.run=false;this.z=0;this.sg=1;this.setTech(tech)}
+ setTech(tech){this.tech=tech;this.i=0;this.ts=[];this.flip=1;this.dfT=this.early=null;this.held=false;this.dashT=null;this.path=[];this.cancelled=0;if(this.state==='dash')this.state='stand'}
+ step(dir,btn=''){return SEQ[this.tech]?this.seqStep(dir,btn):this.dashStep(dir)}
+ seqStep(dir,btn){
+  const ev=[],Q=SEQ[this.tech],t=++this.t,prev=this.dir,ch=dir!==prev,L=Q.steps.length;let tok=null;
+  if(ch){this.hist.push({d:prev,len:t-this.since});if(this.hist.length>8)this.hist.shift();this.dir=dir;this.since=t}
+  if(ch||btn){tok=dir+(btn?'+'+btn:'');ev.push({e:'dir',d:tok})}
+  const fail=()=>{ev.push({e:'fault',f:'seq',i:this.i,tok,held:!tok});this.i=0;this.dfT=this.early=null};
+  const same=(a,w)=>{if(Q.alt&&w==='u')return this.i?a===(this.flip>0?'u':'d'):a==='u'||a==='d';return w.endsWith('+x')?!!btn&&dirOf(a)===dirOf(w):a===w};
+  if(L){
+   if(this.i&&t-this.ts[this.i-1]>Q.max[this.i-1]){tok=null;fail();tok=ch||btn?dir+(btn?'+'+btn:''):null}
+   if(tok){const E=this.tech==='ew'&&this.i===3;
+    if(E&&tok==='df'){this.dfT=t;if(this.early!==null)tok='df+2'}
+    if(same(tok,Q.steps[this.i])&&(this.i||prev==='n')){if(!this.i&&Q.alt)this.flip=tok==='u'?1:-1;this.ts[this.i++]=t}
+    else if(E&&tok==='df');
+    else if(E&&tok==='d+2'){this.early=t}
+    else if(this.i&&!(Q.pass&&Q.pass[this.i]||[]).includes(tok)){fail();if(prev==='n'&&same(tok,Q.steps[0])){if(Q.alt)this.flip=tok==='u'?1:-1;this.ts[0]=t;this.i=1}}}
+   if(this.early!==null&&t-this.early>1&&this.i===3){tok='d+2';fail()}
+   if(this.i===L){const a=this.ts,seg=Q.gaps.map((_,i)=>a[i+1]-a[i]),jf=this.tech!=='ew'?null:this.early!==null?-1:this.dfT===null?0:t-this.dfT;
+    ev.push({e:'rep',clean:true,total:t-a[0],seg,jf},{e:'dash'});this.i=0;this.dfT=this.early=null;
+    this.state={ss:'side',sw:'walk',bs:'side',dk:'block',iw:'atk',ew:'atk'}[this.tech];this.st=0;this.jf=jf}}
+  // movement
+  if(ch){const n=this.hist.at(-1),a=this.hist.at(-2),g=this.hist.at(-3),q=this.tap;
+   if((dir==='b'||dir==='f')&&prev==='n'&&a&&a.d===dir&&n.len<=q&&a.len<=q&&this.state!=='dash'){this.state='dash';this.sg=dir==='b'?1:-1;this.st=0;ev.push({e:'move'})}
+   if(dir==='df'&&prev==='d'&&a&&a.d==='n'&&g&&g.d==='f'&&this.state!=='atk'){this.state='wave';this.st=0;ev.push({e:'move'})}}
+  const z=this.state;this.st++;
+  if(z==='side'){this.z+=this.flip*.1;if(this.st>=10)this.state='stand'}
+  else if(z==='walk'){if(dir==='u'||dir==='d')this.z=Math.max(-2,Math.min(2,this.z+this.flip*.07));else this.state='stand'}
+  else if(z==='atk'){if(this.tech==='ew'&&this.st<8)this.x-=.05;if(this.st>=24)this.state='stand'}
+  else if(z==='block'){if(dir!=='b')this.state='stand'}
+  else if(z==='dash'){this.x+=this.sg*vel(this.st);if(this.st>=(this.sg<0?FDASH:DASH)||down(dir))this.state='stand'}
+  else if(z==='wave'){this.x-=vel(this.st);if(this.st>=FDASH||dir==='b')this.state='stand'}
+  else this.state=down(dir)?'crouch':dir==='b'&&t-this.since>TAP?'walkb':dir==='f'&&t-this.since>TAP?'walkf':'stand';
+  if(this.state==='walkb')this.x+=.018;if(this.state==='walkf')this.x-=.022;
+  if(this.state!=='side'&&this.state!=='walk')this.z*=.93;
+  return ev}
+ dashStep(dir){
+  const ev=[];this.t++;const t=this.t,k=this.tech==='kbd',W=this.tech==='wd',F=this.tech==='fd'||W,M=F?'f':'b',O=F?'b':'f',sg=F?-1:1;let start=false;
+  if(dir!==this.dir){
+   const prev=this.dir;this.hist.push({d:prev,len:t-this.since});if(this.hist.length>8)this.hist.shift();
+   this.dir=dir;this.since=t;this.path.push({d:dir,t});ev.push({e:'dir',d:dir});if(dir!=='f')this.run=false;
+   const n=this.hist.at(-1),a=this.hist.at(-2);
+   if(W){const g=this.hist.at(-3),tp=this.tap;
+    if(dir==='df'){
+     if(prev==='d'&&a&&a.d==='n'&&g&&g.d==='f'){if(n.len<=tp&&a.len<=tp)start=true;else ev.push({e:'fault',f:'wSlow'})}
+     else if(prev==='n'&&a&&a.d==='f')ev.push({e:'fault',f:'wNoD'});
+     else if(prev==='f')ev.push({e:'fault',f:'wNoN'})}
+    else if(dir==='d'&&prev==='f')ev.push({e:'fault',f:'wNoN'});
+    else if(dir==='n'&&prev==='d'&&a&&a.d==='n')ev.push({e:'fault',f:'wDrop'})}
+   if(!W&&dir===M&&prev==='n'&&a&&a.d===M){
+    if(n.len<=this.tap&&a.len<=this.tap){if(this.state==='dash')ev.push({e:'fault',f:'locked'});else start=true}
+    else if(k&&a.len>this.tap&&n.len<=this.tap&&this.dashT!==null&&this.state!=='dash')ev.push({e:'fault',f:'longB'})
+    else if(n.len>this.tap&&n.len<40&&this.dashT!==null&&a.len<=this.tap)ev.push({e:'fault',f:'slowTap'})}
+   if(dir===O&&prev==='n'&&a&&a.d===O&&n.len<=this.tap&&a.len<=this.tap&&this.state!=='dash'){this.state='dash2';this.st=0;this.dashT=null;this.path=[];this.cancelled=0;ev.push({e:'dash2'})}
+   if(k&&this.dashT!==null){
+    if(prev==='db'&&dir==='n')ev.push({e:'fault',f:'skipB'});
+    if(prev==='db'&&dir==='d')ev.push({e:'fault',f:'backFirst'});
+    if(dir==='f'||dir==='df')ev.push({e:'fault',f:'fwd'})}
+   if(up(dir))ev.push({e:'fault',f:'up'})}
+  if(start){
+   if(this.dashT!==null){const p=this.path.map(o=>o.d).join(),total=t-this.dashT,q=this.path;
+    if(k&&this.cancelled){const g=p==='db,b,n,b';
+     ev.push({e:'rep',lift:p[0]==='n',clean:g&&total<=(this.tap>TAP?60:40),total,seg:g?[q[0].t-this.dashT,q[1].t-q[0].t,q[2].t-q[1].t,q[3].t-q[2].t]:null})}
+    else if(W){if(!this.cancelled&&total<=(this.tap>TAP?64:40))ev.push({e:'rep',clean:/^([fd],)?(n,)?f,n,d,df$/.test(p),total,seg:p==='f,n,d,df'?[q[0].t-this.dashT,q[1].t-q[0].t,q[2].t-q[1].t,q[3].t-q[2].t]:null})}
+    else if(!k&&!this.cancelled&&total<120)ev.push({e:'rep',clean:true,total,seg:p===`n,${M},n,${M}`?[q[0].t-this.dashT,q[1].t-q[0].t,q[2].t-q[1].t,q[3].t-q[2].t]:null})}
+   this.state='dash';this.st=0;this.dashT=t;this.path=[];this.cancelled=0;ev.push({e:'dash'})}
+  if(up(dir)&&this.state!=='step'){this.state='step';this.st=0}
+  if(this.state==='dash2'&&(dir===M||down(dir)))this.state='stand';
+  if(F&&this.state==='dash'&&dir==='b'){this.state='stand';this.cancelled=this.st||1}
+  if(this.state==='step'){if(++this.st>20&&!up(dir))this.state='stand'}
+  else if(W&&this.state==='dash'){this.st++;this.x-=vel(this.st);if(this.st>=FDASH){this.state=down(dir)?'crouch':'stand';ev.push({e:'end'})}}
+  else if(down(dir)){if(this.state==='dash'){this.cancelled=this.st;ev.push({e:'cancel',f:this.st});if(!k)ev.push({e:'fault',f:'cut'})}this.state='crouch'}
+  else if(this.state==='dash'||this.state==='dash2'){const m=this.state==='dash',s=m?sg:-sg;this.st++;this.x+=s*vel(this.st);
+   if(this.st>=(s<0?FDASH:DASH)){this.state='stand';if(s<0&&dir==='f')this.run=true;if(m){ev.push({e:'end'});if(k)ev.push({e:'fault',f:'noCancel'})}}}
+  else{this.state=dir==='b'&&t-this.since>TAP?'walkb':dir==='f'?this.run?'run':'walkf':'stand';this.x+=this.state==='walkb'?.018:this.state==='walkf'?-.022:this.state==='run'?-.055:0}
+  if(this.max!==null)this.x=Math.max(0,Math.min(this.max,this.x));
+  return ev}
+}
+// target token at tick t when a dash lands on tick 0 (includes the opening double tap)
+const script=(tech,t)=>{const P=PAT[tech];if(t<0){let r='n';for(const[o,d]of opening(tech))if(t>=o)r=d;return r}let r=P.cues[0][1];const m=t%P.len;for(const[o,d]of P.cues)if(m>=o)r=d;return r};
+const cues=(tech,a,b)=>{const P=PAT[tech],r=[];for(const[o,d]of opening(tech))if(a<=o&&b>=o)r.push([o,d]);
+ for(let k=Math.max(0,Math.floor(a/P.len));k*P.len<=b;k++)for(const[o,d]of P.cues){const t=k*P.len+o;if(t>=a&&t<=b)r.push([t,d])}return r};
+/*END*/
+const $=i=>document.getElementById(i),now=()=>performance.now(),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const S={tech:'kbd',mode:'rhythm',speed:50,auto:true,guide:true,sound:true,easy:true,stage:'dojo',side:1,socd:'n',off:0,grip:1,plan:-1,done:{},best:{},binds:{l:['ArrowLeft','KeyA'],r:['ArrowRight','KeyD'],u:['ArrowUp','KeyW'],d:['ArrowDown','KeyS'],a1:['KeyU'],a2:['KeyI'],a3:['KeyJ'],a4:['KeyK']}};
+const B0=S.binds;
+try{Object.assign(S,JSON.parse(localStorage.getItem('kbdTrainer')||'{}'))}catch(e){}
+S.binds={...B0,...S.binds};
+const save=()=>{try{localStorage.setItem('kbdTrainer',JSON.stringify(S))}catch(e){}};
+const NAME={b:'back',n:'neutral',db:'down-back',d:'down',f:'forward',df:'down-forward',u:'up',ub:'up-back',uf:'up-forward'};
+const VEC={n:[0,0],b:[-1,0],f:[1,0],d:[0,1],db:[-1,1],df:[1,1],u:[0,-1],ub:[-1,-1],uf:[1,-1]};
+const FAULT={
+ locked:['The dash was still recovering','A second double tap does nothing until you cancel the first dash.'],
+ longB:['Back was held too long to count as a tap','After down-back, make back a short touch, then let go.'],
+ slowTap:['The double tap was too slow','Shorten the neutral between the two backs.'],
+ skipB:['You skipped back after down-back','Lift down first and keep back held for a moment, then go to neutral.'],
+ backFirst:['You let go of back before down','Down has to come up first: down-back, back, neutral.'],
+ fwd:['Forward was read','Your hand is overshooting neutral. Make the return smaller.'],
+ up:['Up was read','That jumps or sidesteps. Keep the motion low and flat.'],
+ noCancel:['The dash ran out with no cancel','Hit down-back on the 4 count, while you are still sliding.'],
+ cut:['Down cut the dash short','For single dashes, leave down alone.']};
+const KFAULT={
+ locked:['{F} came without {S}','The order is always {S}, then {F}.'],
+ longB:['Too slow between {S} and {F}','Tap {F} right after you let go of {S}.'],
+ slowTap:['{F} was held too long','Give {F} a short tap.'],
+ skipB:['{B} slipped off','Keep {B} held down the whole time.'],
+ backFirst:['{S} and {F} overlapped','Let go of {S} before you press {F}. Keep {B} held.'],
+ fwd:['{B} was not held','Hold {B} down, then tap {S}, {F}.']};
+const fault=f=>(WFAULT[f]&&WFAULT[f].slice(onKeys()?0:2)||S.grip===1&&cur()==='kbd'&&KFAULT[f]||cur()!=='kbd'&&f==='locked'&&['Too soon','Wait for the slide to end, then double tap again.']||FAULT[f]).slice(0,2).map(x=>x.replaceAll('{B}',kB()).replaceAll('{F}',kF()).replaceAll('{S}',kD()));
+const WFAULT={
+ wNoN:['No neutral before {S}','Let go of {F} completely, then press {S}.','No neutral after forward','Let the stick or pad return to the middle first.'],
+ wNoD:['{S} and {F} came together','Press {S} first, then add {F}.','Down was skipped','Touch down on its own before down-forward.'],
+ wDrop:['{S} was let go too early','Keep {S} held while you add {F}.','Down was let go too early','Roll from down into down-forward.'],
+ wSlow:['Too slow into the slide','Press {S}, then {F}, quickly after neutral.','Too slow into the slide','Make neutral, down, down-forward one quick roll.']};
+const TIPS={df:['The slide','Get to down-forward sooner.','Wait for the 1 count.'],f:['Forward','Come up to forward sooner.','Slide a little longer.'],d:['Down','Press down sooner.','Hold neutral a touch longer.'],db:['Down-back','Press down sooner.','Let the dash travel a little longer.'],b1:['The back after down-back','Lift down sooner.','Hold down-back a touch longer.'],n:['Neutral','Release back sooner.','Hold back a touch longer.'],b0:['The dash','Press back again sooner.','Wait for the 1 count.']};
+const letter=k=>{const b=S.binds[k],c=b.find(x=>x.startsWith('Key'))||b[0]||'';return({ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓'})[c]||c.replace(/^Key|^Digit/,'')};
+const kB=()=>letter(S.side>0?'l':'r'),kF=()=>letter(S.side>0?'r':'l'),kD=()=>letter('d'),onKeys=()=>S.grip<2;
+const WALL=12,inWall=()=>S.mode==='wall',beatMode=()=>S.mode==='rhythm'||S.mode==='wall';
+let leg='b',laps=0,lapT=null,flash=0,marks=[],puffs=[];
+const isSeq=()=>!!SEQ[cur()],isReact=()=>S.tech==='lp'||S.tech==='tb',modesFor=t=>t==='lp'||t==='tb'?['react']:SEQ[t]?['learn','rhythm','free']:['learn','rhythm','free','wall','test'],fwdFirst=()=>S.tech==='wd'||S.tech==='fd';
+const cur=()=>inWall()?leg==='f'?S.tech==='wd'?'wd':'fd':S.tech==='bd'?'bd':'kbd':S.tech,fwdT=()=>main(cur())==='f';
+const PLAN=[
+ {n:'Single backdash',s:'Clean double taps at 70%',tech:'bd',mode:'rhythm',speed:70,guide:true,goal:8},
+ {n:'Learn the four inputs',s:'No timer. The lane waits for you',tech:'kbd',mode:'learn',speed:50,guide:true,goal:6},
+ {n:'KBD at 40%',s:'Feel the 1, 4, 5, 6 count',tech:'kbd',mode:'rhythm',speed:40,guide:true,goal:8},
+ {n:'KBD at 60%',s:'Same count, less time to think',tech:'kbd',mode:'rhythm',speed:60,guide:true,goal:8},
+ {n:'KBD at 80%',s:'Keep the hand small and relaxed',tech:'kbd',mode:'rhythm',speed:80,guide:true,goal:10},
+ {n:'KBD at full speed',s:'24 frames per rep',tech:'kbd',mode:'rhythm',speed:100,guide:true,goal:10},
+ {n:'Other side at 70%',s:'Swaps your facing direction',tech:'kbd',mode:'rhythm',speed:70,guide:true,goal:10,swap:true},
+ {n:'No help',s:'Free mode at full speed, lane and beat off',tech:'kbd',mode:'free',speed:100,guide:false,sound:false,goal:10},
+ {n:'Forward dash',s:'Clean forward double taps at 70%',tech:'fd',mode:'rhythm',speed:70,guide:true,goal:8},
+ {n:'Wall to wall',s:'KBD to the back wall, dash forward to the front wall',tech:'kbd',mode:'wall',speed:60,guide:true,goal:3,laps:true},
+ {n:'Learn the wavedash',s:'No timer. One key at a time',tech:'wd',mode:'learn',speed:50,guide:true,goal:6},
+ {n:'Wavedash at 60%',s:'Same 1, 4, 5, 6 count as the KBD',tech:'wd',mode:'rhythm',speed:60,guide:true,goal:8},
+ {n:'Sidestep',s:'Quick taps, never held',tech:'ss',mode:'rhythm',speed:60,guide:true,goal:8},
+ {n:'Sidewalk',s:'Tap, then hold to circle',tech:'sw',mode:'rhythm',speed:60,guide:true,goal:8},
+ {n:'Backdash into sidestep',s:'Back off, then change angle',tech:'bs',mode:'rhythm',speed:60,guide:true,goal:6},
+ {n:'Dash block',s:'Close in and guard',tech:'dk',mode:'rhythm',speed:60,guide:true,goal:8},
+ {n:'Instant while standing',s:'Down, neutral, attack',tech:'iw',mode:'rhythm',speed:60,guide:true,goal:8},
+ {n:'Electric at 40%',s:'Forward and 2 on the same frame',tech:'ew',mode:'rhythm',speed:40,guide:true,goal:5},
+ {n:'Low parry',s:'Parry lows, block mids',tech:'lp',mode:'react',speed:50,guide:true,goal:8},
+ {n:'Throw breaks',s:'Read the arm, press the button',tech:'tb',mode:'react',speed:50,guide:true,goal:8}];
+const HOW=[
+ ['Keyboard: lift {B}',['Tap {B}, then press and hold {B}. You are dashing.','Tap {D} while {B} stays held. That reads down-back, then back.','Lift {B} for an instant, then press and hold it again.','Written out: {B} {B} {D} {B} {D} {B} {D} {B}. Use this one if holding both directions does not give neutral.']],
+ ['Keyboard: hold {B}, tap {D} {F}',['Tap {B}, then press {B} again and keep it held until you stop.','Tap {D}. Holding {B} with it reads down-back, and letting go of {D} reads back.','Tap {F}. {B} and {F} together read as neutral, and letting go of {F} reads back, which starts the next dash.','Keep going: {D}, {F}, {D}, {F}. Written out it looks like {B} {B} {D} {F} {D} {F} {D} {F}, with the second {B} held all the way.','It only works where left and right together read as neutral.']],
+ ['Pad',['Double tap back on the d-pad with the pad of your thumb.','Rock the thumb toward down without leaving back.','Rock it up to back, then lift the pressure for neutral.','Press back again. Think of a small rocking motion, not four presses.']],
+ ['Stick',['Flick back, let it spring to neutral, flick back again.','Roll down to down-back along the gate.','Roll up to back, then relax your grip so it springs to neutral.','Pull back again. Keep the circle small.']]];
+
+let sim,play=false,demo=true,t0=now(),dur=33,anchor=0,recs=[],judged=new Map(),fx=[],lastDash=null,reps=[],streak=0,missed=false,deltas={},testStart=null,testOver=false,learn=null,sched=0,frozen=false,opp=2.2,trail=[],beat0=0,holdMsg=0,lowRun=0;
+const DB=30;
+const spd=()=>S.mode==='test'&&play?1:S.mode==='learn'&&play?.5:S.speed/100;
+const tickMs=t=>t0+(t-anchor)*dur;
+const retime=()=>{const n=now();anchor=sim?Math.max(sim.t,anchor+(n-t0)/dur):0;t0=n;dur=1000/60/spd()};
+const say=(a,b,c='',hold=0)=>{if(!hold&&now()<holdMsg)return;if(hold)holdMsg=now()+hold;else holdMsg=0;$('cT').textContent=a;$('cS').textContent=b;$('coach').className='coach '+c+(onKeys()?' keys':'')};
+
+/* input */
+const btns0={a1:0,a2:0,a3:0,a4:0};let keys={l:0,r:0,u:0,d:0,...btns0},live={l:0,r:0,u:0,d:0,...btns0},queue=[],order=0,padDir=null,touch=null,binding=null,raw='n',padSeen='';
+let evT=0;
+const stamp=()=>{const n=now();return evT&&n-evT>=0&&n-evT<150?evT:n};
+const push=(k,v)=>{queue.push({k,v:v?++order:0,t:stamp()})};
+const resolve=k=>{let x=0,y=0;if(k.l&&k.r)x=S.socd==='n'?0:k.l>k.r?-1:1;else x=k.l?-1:k.r?1:0;y=k.u&&k.d?0:k.u?-1:k.d?1:0;
+ const h=x*S.side;return((y<0?'u':y>0?'d':'')+(h<0?'b':h>0?'f':''))||'n'};
+// Easy mode, hold-back KBD: quick fingers overlap S and D, so the older key counts as released when the next goes down
+let ghost={},rolled=false,overAt=0;
+const enqueue=(k,v)=>{const f=S.side>0?'r':'l';
+ if(ghost[k]&&!v){ghost[k]=0;if(k==='d'&&now()-overAt>45)rolled=true;return}
+ if(v&&play&&oneHold()&&(k===f||k==='d')){const o=k==='d'?f:'d';if(live[o]&&!ghost[o]){ghost[o]=1;overAt=now();push(o,0)}}
+ push(k,v)};
+const press=(k,v)=>{if(!!live[k]===!!v)return;live[k]=v?1:0;if(k[0]==='a'&&!SEQ[S.tech])return;if(v&&demo&&!play)startRun();enqueue(k,v);if(play&&S.mode==='learn')while(queue.length){const q=queue.shift();keys[q.k]=q.v;if(isSeq())learnSeq(resolve(keys),q.v&&q.k[0]==='a'?q.k[1]:'');else if(q.k[0]!=='a')learnInput(resolve(keys));recKeys()}};
+const flush=()=>{for(const q of queue)keys[q.k]=q.v;queue=[]};
+const clearKeys=()=>{for(const k in live)if(live[k]){live[k]=0;push(k,0)}ghost={}};
+addEventListener('keydown',e=>{
+ if(binding){e.preventDefault();if(e.code!=='Escape'){for(const k in S.binds)S.binds[k]=S.binds[k].filter(c=>c!==e.code);S.binds[binding]=[e.code]}binding=null;save();ui();return}
+ const el=document.activeElement;if(el&&/SELECT/.test(el.tagName)||el?.type==='range')return;
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ for(const k in S.binds)if(S.binds[k].includes(e.code)){e.preventDefault();if(!e.repeat){evT=e.timeStamp;press(k,1);evT=0}return}
+ if(e.code==='Space'){e.preventDefault();if(!e.repeat)toggle()}});
+addEventListener('keyup',e=>{evT=e.timeStamp;for(const k in S.binds)if(S.binds[k].includes(e.code))press(k,0);evT=0;if(e.code==='Space'&&document.activeElement?.tagName==='BUTTON')e.preventDefault()});
+addEventListener('blur',clearKeys);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearKeys();if(play)stopRun('Paused','You left the page. Press Start to go again.')}});
+const setXY=(x,y)=>{press('d',y>0);press('u',y<0);press('l',x<0);press('r',x>0)};
+const padEl=$('pad'),oct=e=>{const r=padEl.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;if(Math.hypot(x,y)<r.width*.13)return setXY(0,0);const a=Math.round(Math.atan2(y,x)/(Math.PI/4));setXY(Math.round(Math.cos(a*Math.PI/4)),Math.round(Math.sin(a*Math.PI/4)))};
+padEl.onpointerdown=e=>{padEl.setPointerCapture(e.pointerId);touch=1;oct(e)};padEl.onpointermove=e=>touch&&oct(e);
+padEl.onpointerup=padEl.onpointercancel=()=>{touch=null;setXY(0,0)};
+const padB={0:0,1:0,2:0,3:0};
+$('atk').onpointerdown=e=>{const k=e.target.dataset.k;if(k){e.preventDefault();press(k,1);addEventListener('pointerup',()=>press(k,0),{once:true})}};
+const pollPad=()=>{let g=null;try{g=[...navigator.getGamepads()].find(p=>p&&p.connected)}catch(e){if(padSeen!=='x'){padSeen='x';$('padS').textContent='This page is not allowed to read controllers here. Open the saved KBD trainer file in your browser instead.'}return}
+ if(!g)return;if(padSeen!==g.id){padSeen=g.id;$('padS').textContent='Controller connected: '+g.id}
+ const B=i=>g.buttons[i]?.pressed?1:0;let x=B(15)-B(14),y=B(13)-B(12);const ax=g.axes[0]||0,ay=g.axes[1]||0;
+ if(!x&&!y&&Math.hypot(ax,ay)>.5){const a=Math.round(Math.atan2(ay,ax)/(Math.PI/4))*Math.PI/4;x=Math.round(Math.cos(a));y=Math.round(Math.sin(a))}
+ if(!x&&!y&&g.axes.length>9){const h=g.axes[9];if(h>=-1.01&&h<=1.01){const i=Math.round((h+1)*3.5);[x,y]=[[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1]][i]}}
+ [[2,'a1'],[3,'a2'],[0,'a3'],[1,'a4']].forEach(([i,k])=>{if(padB[i]!==B(i)){padB[i]=B(i);press(k,B(i))}});
+ const s=x+','+y;if(s!==padDir){padDir=s;setXY(x,y)}};
+
+/* sound */
+let ac=null;
+const wake=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume?.()?.catch?.(()=>{})}catch(e){}};
+const tone=(ms,f,v,len=.06,type='triangle')=>{if(!ac||!S.sound||ac.state!=='running')return;const t=Math.max(ac.currentTime,ac.currentTime+(ms-now())/1000),o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f<200)o.frequency.exponentialRampToValueAtTime(50,t+len);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len+.02)};
+const cueSound=(ms,c,off)=>off?tone(ms,150,.7,.13,'sine'):tone(ms,c==='db'?620:c==='n'?1040:820,.22);
+const schedule=()=>{if(!beatMode()||!play||beat0===null)return;const until=anchor+(now()+110-t0)/dur;
+ while(sched<until){const r=sched-beat0;if(r>=-8)for(const[t,d]of cues(cur(),r,r))cueSound(tickMs(sched),d,t>=0&&t%PAT[cur()].len===0);sched++}};
+
+/* run control */
+const fresh=()=>{leg=inWall()&&fwdFirst()?'f':'b';laps=0;lapT=null;marks=[];puffs=[];prevX=0;sim=new Sim(cur(),S.easy?20:10);if(inWall()){sim.max=WALL;if(leg==='f')sim.x=prevX=WALL}rx=null;foeHop=0;krec=[];kwas={};recs=[{d:'n',a:0}];judged=new Map();fx=[];lastDash=null;streak=0;missed=false;deltas={};testStart=null;testOver=false;opp=2.2;trail=[];anchor=0;t0=now();dur=1000/60/spd();queue=[];lowRun=0};
+const startRun=()=>{wake();demo=false;play=true;reps=[];fresh();for(const k in keys)keys[k]=0;beat0=null;askPos=null;slip=false;ghost={};rolled=false;fastRun=0;sched=0;learn={pos:opening(cur()).length?opening(cur())[0][0]-1:0,i:0,cur:'n'};holdMsg=0;
+ say(...{rhythm:['Take your time','The beat starts with your first dash.'],learn:isSeq()&&!isReact()?seqText(...opening(cur())[0]):onKeys()?['Press '+(fwdT()?kF():kB()),'The lane waits for each key, so take your time.']:['Tap '+NAME[main(cur())],'The lane waits for each input, so take your time.'],free:['Your own pace','Go when you like. The lane follows your last dash.'],wall:fwdFirst()?['Your back is to the wall','The whole room is in front of you. Go forward to the front wall, then KBD back.']:['Back wall first','Retreat until you touch the wall, then dash forward to the other one.'],react:cur()==='tb'?['Watch the arms',onKeys()?`Left arm: ${letter('a1')}. Right arm: ${letter('a2')}. Both arms: ${letter('a1')} and ${letter('a2')} together.`:'Left arm: 1. Right arm: 2. Both arms: 1 and 2 together.']:['Watch the legs','Low attack: tap down-forward. Mid attack: stay standing and hold back.'],test:['Go when you are ready','The 10 seconds start with your first dash.']}[S.mode]);ui()};
+const stopRun=(a='Stopped',b='Press Start or any direction to go again.')=>{play=false;demo=true;holdMsg=0;ghost={};fresh();beat0=DB;say(a,b);ui()};
+const toggle=()=>play?stopRun():startRun();
+const win=()=>{const p=PLAN[S.plan];if(!p||(p.laps?laps:streak)<p.goal||S.done[S.plan]||S.mode!==p.mode||S.tech!==p.tech||S.speed<p.speed||S.guide!==p.guide||(p.sound===false&&S.sound))return;
+ S.done[S.plan]=1;save();say('Step done: '+p.n,S.plan+1<PLAN.length?'Next up: '+PLAN[S.plan+1].n+'.':'That is the whole plan. Take it into practice mode.','good',4000);plan();return true};
+const onRep=r=>{reps.push(r);if(reps.length>24)reps.shift();$('hRep').textContent=r.total;
+ const G=S.mode==='learn'?['good','Correct','']:grade(r);if(rolled&&r.clean&&G[0]!=='late'&&G[0]!=='early'&&S.mode!=='learn'){G[0]='good';G[1]='Good';G[2]=`Lift ${kD()} before you press ${kF()}`}rolled=false;pop(...G);if(marks.length)marks.at(-1).c=G[0];if(cur()==='ew'&&G[0]==='perfect')tone(now(),1900,.12,.18,'sawtooth');
+ const bad=missed&&!S.easy;const off=G[0]==='late'||G[0]==='early';if(r.clean&&!bad){if(!off&&++streak>3)lowRun=0}else streak=0;
+ missed=false;if(win()){stats();return}
+ fastRun=G[0]==='early'?fastRun+1:0;
+ if(fastRun>=3&&S.easy&&S.auto&&S.mode==='rhythm'&&S.speed<100){fastRun=0;S.speed=Math.min(100,S.speed+15);retimeSoon=true;say('Speed raised to '+S.speed+'%','Your fingers are faster than the beat, so the beat came up to you.','good',1800);save();ui()}
+ else if(S.auto&&S.mode==='rhythm'&&r.clean&&!bad&&!off&&streak&&streak%8===0&&S.speed<100){S.speed+=5;retimeSoon=true;say('Faster: '+S.speed+'%','Eight clean in a row.','good',1500);save();ui()}
+ else if(!r.clean)say('Not clean yet',r.lift&&onKeys()&&S.grip===1?'Keep '+kB()+' held the whole time.':S.grip===1?'Tap one at a time: '+kD()+', then '+kF()+'.':'Aim for exactly down-back, back, neutral, back.','bad');
+ else if((S.easy||isSeq())&&S.mode!=='learn')say(G[1]+', '+r.total+' frames',G[2]?G[2]+'.':isSeq()?INFO[cur()].tip:cur()==='wd'?onKeys()?`Hold ${kD()}, add ${kF()}, let go of ${kD()}, let go of ${kF()}.`:'Forward, neutral, down, down-forward.':cur()!=='kbd'?'Keep the same gap every time.':S.grip===1?`Keep ${kB()} held. ${kD()} ${kF()}, wait, ${kD()} ${kF()}, wait.`:'Keep the same count: 1, 4, 5, 6.',G[0]==='perfect'||G[0]==='good'?'good':'bad');
+ else if(S.mode==='rhythm')advise();
+ else if(r.seg&&cur()==='kbd'){const[c,d]=r.seg;c<8?say('Cancelled early, frame '+c,'You barely moved. Let the dash slide a little longer.'):c>18?say('Cancelled late, frame '+c,'The slide is over by then. Hit down-back sooner.'):d>7?say('Low for '+d+' frames','Come out of down-back faster.'):say('Clean rep, '+r.total+' frames',r.total<=26?'That is full pace.':'Keep it even, then tighten it.','good')}
+ stats()};
+let retimeSoon=false,prevX=0;
+let popA=null,fastRun=0;
+const pop=(cls,a,b='')=>{const p=$('pop');p.className=cls;p.children[0].textContent=a;p.children[1].textContent=b;popA?.cancel();
+ const f=calm?[{opacity:1},{opacity:1,offset:.8},{opacity:0}]:[{opacity:0,transform:'translateX(-50%) scale(.7)'},{opacity:1,transform:'translateX(-50%) scale(1.08)',offset:.12},{opacity:1,transform:'translateX(-50%) scale(1)',offset:.2},{opacity:1,transform:'translateX(-50%) scale(1)',offset:.8},{opacity:0,transform:'translateX(-50%) scale(1)'}];
+ popA=p.animate?.(f,{duration:900,easing:'ease-out'});if(cls==='perfect')tone(now(),1320,.16,.12)};
+// one verdict per rep: [class, word, what to change]
+const grade=q=>{if(isSeq())return seqGrade(q);const k=cur()==='kbd',T=q.total,L=PAT[cur()].len;if(!q.clean)return['miss','Not clean',q.lift&&onKeys()&&S.grip===1?`Keep ${kB()} held`:onKeys()&&S.grip===1?`One at a time: ${kD()}, then ${kF()}`:'Check the order'];
+ if(cur()==='wd'){const s=q.seg||[12,4,4,4],K=onKeys(),e=[s[0]-12,s[1]-4,s[2]-4,s[3]-4],i=e.indexOf(Math.max(...e)),w=(K?[`Let go of ${kD()} sooner`,`Let go of ${kF()} sooner`,`Press ${kD()} sooner`,`Add ${kF()} sooner`]:['Leave the slide sooner','Shorter forward','Shorter neutral','Shorter down'])[i]+` (${e[i]} frames)`;
+  return s[0]<7?['early','Early','Let the slide travel longer']:T<=26?['perfect','Perfect','']:T<=30?['good','Good',q.seg?w:'']:['late','Late',q.seg?w:'Keep it flowing']}
+ if(!k)return T<=L+4?['perfect','Perfect','']:T<=L+14?['good','Good','Tap again a little sooner']:['late','Late','Tap again sooner'];
+ const s=q.seg||[12,4,4,4],D=onKeys()?kD():'Down-back',F=S.grip===1?kF():onKeys()?kB():'Neutral';
+ if(s[0]<(S.easy?6:8))return['early','Early',`Wait a little before ${D}`];
+ if(T<=26&&s[0]<=15)return['perfect','Perfect',''];
+ const w=s[0]-12>=s[1]+s[2]-8&&s[0]-12>=s[3]-4?`${onKeys()?'Press ':''}${D} sooner (${s[0]-12} frames)`:s[1]+s[2]-8>=s[3]-4?`${onKeys()&&S.grip===1?'Press ':''}${F} sooner (${s[1]+s[2]-8} frames)`:onKeys()&&S.grip===1?`Let go of ${F} sooner`:'Last back tap';
+ return T<=30?['good','Good',w]:['late','Late',w]};
+// history of the physical keys, for the simple lane
+let krec=[],kwas={};
+const recKeys=()=>{if(!play)return;for(const k in keys)if(!!keys[k]!==!!kwas[k]){if(keys[k])krec.push({k,a:sim.t,b:null});else{const q=krec.findLast(o=>o.k===k&&o.b===null);if(q)q.b=sim.t}kwas[k]=!!keys[k]}if(krec.length>60)krec.shift()};
+const tipName=k=>!onKeys()||cur()!=='kbd'?TIPS[k][0]:k==='db'?kD():k==='b1'?'Letting go of '+kD():S.grip===1?k==='n'?kF():'Letting go of '+kF():k==='n'?'Letting go of '+kB():kB();
+const advise=()=>{let w=null,m=S.easy?2.5:1.2;for(const k in deltas){const a=deltas[k];if(a.length<3)continue;const v=a.reduce((x,y)=>x+y,0)/a.length;if(Math.abs(v)>m){m=Math.abs(v);w=[k,v]}}
+ if(w){const T=TIPS[w[0]];say(`${tipName(w[0])} ${w[0]==='n'&&S.grip===1||w[0]==='db'&&onKeys()?'comes':'is'} ${Math.abs(w[1]).toFixed(1)} frames ${w[1]>0?'late':'early'}`,onKeys()?w[1]>0?'Press a little sooner.':'Wait a little longer.':w[1]>0?T[1]:T[2])}else if(streak)say(streak>7?'Locked in':'On the beat',S.grip===1&&cur()==='kbd'?`Keep ${kB()} held. ${kD()} ${kF()}, wait, ${kD()} ${kF()}, wait.`:'Keep the same count: 1, 4, 5, 6.','good')};
+let slip=false;
+const oneHold=()=>S.easy&&S.grip===1&&cur()==='kbd',backKey=()=>S.side>0?'l':'r';
+const needHold=()=>oneHold()&&lastDash!==null&&(sim.dir==='n'||sim.dir==='f')&&!keys[backKey()];
+const running=()=>slip?false:beatMode()?beat0!==null:lastDash!==null&&sim.t-lastDash<60;
+const wanted=()=>{if(isSeq()){const o=opening(cur());return o[sim.i]?o[sim.i][0]:0}
+ const M=main(cur()),d=sim.dir,h=sim.hist.at(-1),g=sim.hist.at(-2),brief=sim.t-sim.since<=sim.tap,k=cur()==='kbd';
+ if(needHold()||oneHold()&&lastDash!==null&&d==='b'&&!(h&&h.d==='db'&&brief))return 12;
+ if(cur()==='wd')return d==='df'?12:d==='f'?h&&h.d==='df'?16:-8:d==='d'?h&&h.d==='n'&&g&&g.d==='f'?0:-12:d==='n'&&h&&h.d==='f'&&h.len<=sim.tap&&brief?-4:-12;
+ if(d==='n')return h&&h.d===M&&h.len<=sim.tap&&brief?(g&&g.d==='db'?24:0):-8;
+ if(d==='db')return k?16:-8;
+ if(d===M)return!k?(brief?-4:PAT[cur()].cues[1][0]):h&&h.d==='db'&&brief?20:brief?-4:12;
+ return-8};
+const stepText=(t,d)=>isSeq()?seqText(t,d):onKeys()?keyStep(t,d):cur()==='wd'?['Now '+NAME[d],{f:t<0?'A short tap.':'Come up out of the slide.',n:'Back to the middle for an instant.',d:'Straight down, on its own.',df:'This is the slide.'}[d]]:t===-8?['Tap '+NAME[d],'A short tap.']:t===-4?['Let go','Back to neutral for an instant.']:t===0?[(d==='f'?'Forward':'Back')+' again, and hold','That is the first dash.']:['Now '+NAME[d],d==='db'?'This cancels the dash.':d==='n'?'Just for an instant.':m24(t)?'That starts the next dash.':'Come up from the crouch.'];
+const m24=t=>t%PAT[cur()].len===0;
+let askPos=null;
+const prompt=()=>{if(!play||isReact()||S.mode==='learn'||testOver||running()){askPos=null;return}
+ const w=wanted();if((needHold()?-99:w)===askPos&&askPos!==-98||now()<holdMsg)return;const bad=fwdT()?backKey():S.side>0?'r':'l';if(inWall()&&lastDash===null&&keys[bad]&&onKeys()){if(askPos!==-98)say('Let go of '+letter(bad),cur()==='wd'?`Then wavedash: tap ${kF()}, hold ${kD()}, add ${kF()}.`:cur()==='fd'?`Then tap ${kF()} ${kF()} to dash forward.`:`Then tap ${kB()}, hold ${kB()}, and go back with ${kD()} ${kF()}.`,'good');askPos=-98;return}
+ const nh=needHold();const[c]=cues(cur(),w,w);if(nh){say('You let go of '+kB(),`Press ${kB()} once and hold it, then carry on: ${kD()}, ${kF()}.`,'bad');askPos=-99;return}say(...stepText(c[0],c[1]));askPos=w};
+// the beat starts on your first dash, follows you in easy mode, and waits again if you stop
+const beatDash=()=>{if(!beatMode())return;const P=PAT[cur()].len;
+ if(beat0===null){beat0=sim.t;judged=new Map([...opening(cur()).map(o=>[o[0],0]),[0,0]]);sched=sim.t+1;missed=false;return}
+ if(!S.easy)return;const v=sim.t-beat0,k=Math.round(v/P),e=v-k*P;judged.set(k*P,judged.get(k*P)??e);if(Math.abs(e)>2){beat0+=Math.abs(e)>6?e:Math.trunc(e/2);sched=Math.max(sched,sim.t+1)}};
+const dropped=()=>{if(oneHold()&&!slip&&running()&&lastDash!==null&&!testOver&&!keys[backKey()]&&sim.t-sim.since>10){slip=true;beat0=null;streak=0;deltas={};fx=[];askPos=null;pop('miss','Hold '+kB(),'You let go');return}
+ if(!beatMode()||beat0===null||sim.t-lastDash<=PAT[cur()].len*2)return;beat0=null;streak=0;deltas={};fx=[];
+ if(S.auto&&S.mode==='rhythm'&&++lowRun>=2&&S.speed>(S.easy?50:35)){lowRun=0;S.speed-=5;retimeSoon=true;save();ui()}};
+const judge=d=>{if(!beatMode()||beat0===null)return;const wd=S.easy?6:4.5,good=S.easy?4:2.6;const r=sim.t-beat0-S.off/dur;let best=null;
+ for(const[t,c]of cues(cur(),Math.floor(r-wd),Math.ceil(r+wd)))if(c===d&&!judged.has(t)&&Math.abs(r-t)<=wd&&(!best||Math.abs(r-t)<Math.abs(r-best)))best=t;
+ if(best===null)return;const v=r-best;judged.set(best,v);const L=PAT[cur()].len,m=((best%L)+L)%L,k=cur()==='wd'||isSeq()?d:d==='b'||d==='f'?(m===0?'b0':'b1'):d;
+ (deltas[k]=deltas[k]||[]).push(v);if(deltas[k].length>6)deltas[k].shift();
+ const a=Math.abs(v);fx.push({t:sim.t,s:a<=1.2?'Perfect':a<=good?'Good':v>0?'Late':'Early',g:a<=good})};
+const sweep=()=>{if(!beatMode()||beat0===null)return;const r=sim.t-beat0-S.off/dur;for(const[t]of cues(cur(),Math.floor(r)-8,Math.floor(r)-7))if(!judged.has(t)){judged.set(t,null);missed=true;if(!S.easy)streak=0}
+ if(judged.size>200)for(const k of judged.keys()){if(judged.size<100)break;judged.delete(k)}};
+const handle=ev=>{for(const e of ev){
+ if(e.e==='dir'){recs.push({d:e.d,a:sim.t});if(recs.length>80)recs.shift();if(play)judge(e.d)}
+ if(e.e==='dash'){lastDash=sim.t;slip=false;if(play)beatDash();if(!/ss|sw|iw|ew/.test(cur()))marks.push({x:sim.x,c:'good'});if(marks.length>14)marks.shift();if(lapT===null)lapT=sim.t;if(play&&S.mode==='test'&&testStart===null){testStart=sim.t;sim.x=0;say('Go','Even beats fast.','good')}}
+ if(!play)continue;
+ if(e.e==='rep')onRep(e);
+ if(e.e==='move'||e.e==='dash2'||e.e==='dash')puff(e.e==='dash2');
+ if(e.e==='fault'&&S.mode!=='learn'){if(S.mode==='free'&&e.f==='fwd')continue;if(S.easy&&e.f==='noCancel'){if(running()&&cur()==='kbd')pop('late','Late',onKeys()?`Press ${kD()} before the dash ends`:'Cancel before the dash ends');continue}
+  if(e.f==='seq'){const m=seqFault(e);pop('miss','Missed',m[0]);streak=0;say(m[0],m[1],'bad',900);continue}
+  if(oneHold()&&/locked|longB|slowTap/.test(e.f)&&keys[backKey()]&&!kwas[backKey()])continue;
+  pop('miss',{up:'Up pressed',fwd:'Forward'}[e.f]||'Missed',fault(e.f)[0]);streak=0;say(...fault(e.f),'bad',S.easy?900:1)}}};
+const puff=other=>{if(calm)return;const f=fwdT()!==!!other;for(let i=0;i<7;i++)puffs.push({x:sim.x+(f?.35:-.35),t:sim.t,v:(f?1:-1)*(.012+.006*(i%4)),u:.006+.005*(i%3),r:.05+.025*(i%3)})};
+const walls=()=>{if(!inWall()||!play)return;const at=leg==='b'?sim.x>=WALL-.001:sim.x<=.001;if(!at||lastDash===null)return;
+ flash=sim.t;tone(now(),90,.6,.2,'sine');
+ const done=leg==='b'?fwdFirst():!fwdFirst();leg=leg==='b'?'f':'b';
+ const next=leg==='b'?'Now KBD back':S.tech==='wd'?'Now wavedash forward':onKeys()?`Now forward: ${kF()} ${kF()}`:'Now dash forward';
+ if(!done)pop('perfect','Wall',next);
+ else{laps++;const sec=(sim.t-lapT)/60,key='w'+(/bd$|wd/.test(S.tech)&&S.tech!=='kbd'?S.tech:'')+S.side,nb=!(S.best[key]<=sec);if(nb)S.best[key]=sec;save();lapT=null;pop('perfect',`Lap ${laps}: ${sec.toFixed(1)} s`,nb?'New best':`Best ${S.best[key].toFixed(1)} s`);win()}
+ sim.setTech(cur());lastDash=null;beat0=null;slip=false;askPos=null;deltas={};reps=[];marks=[];missed=false;stats()};
+const perfect=()=>{const c=cur(),q=new Sim(c);for(let t=-8;t<0;t++)q.step(script(c,t));q.x=0;for(let t=0;t<600;t++)q.step(script(c,t));return Math.abs(q.x)};
+const learnNext=()=>cues(cur(),-40,400)[learn.i];
+const keyStep=(t,d)=>{if(cur()==='wd')return{f:t<0?['Tap '+kF(),'A short tap.']:['Let go of '+kD(),'Keep '+kF()+' held for a moment.'],n:['Let go of '+kF(),'Everything released for an instant.'],d:['Press '+kD()+' and hold it','On its own first.'],df:['Add '+kF(),'Hold '+kD()+' and '+kF()+' together. This is the slide.']}[d];
+ const B=fwdT()?kF():kB(),D=kD(),F=kF(),m=((t%PAT[cur()].len)+PAT[cur()].len)%PAT[cur()].len;
+ if(t<-4)return['Press '+B,'This is the first tap.'];if(t<0||cur()!=='kbd'&&d==='n')return['Let go of '+B,'Everything released for an instant.'];if(t===0)return['Press '+B+' again and keep holding it','That is the first dash.'];
+ if(cur()!=='kbd')return['Press '+B,m===0?'Second tap: dash.':'First tap.'];
+ const h=S.grip===1;return d==='db'?['Press '+D,'Keep '+B+' held down.']:d==='n'?h?['Press '+F,'Keep '+B+' held down. The two cancel to neutral.']:['Let go of '+B,'Just for an instant.']:m===0?h?['Let go of '+F,B+' is still held, so you dash again.']:['Press '+B+' again','That starts the next dash.']:['Let go of '+D,'Keep '+B+' held down.']};
+// ---- sequence techniques: wording is built from which keys change between two steps
+const keysOf=q=>{const d=dirOf(q),r=[];if(d.includes('b'))r.push(kB());if(d.includes('f'))r.push(kF());if(d[0]==='d')r.push(kD());if(d[0]==='u')r.push(letter('u'));return r};
+const atkKey=q=>letter('a'+(btnOf(q)==='x'?'2':btnOf(q)));
+const diffText=(p,q)=>{if(!onKeys())return dirOf(p)===dirOf(q)&&btnOf(q)?'Press '+btnOf(q):(q==='n'?'Let go to neutral':'Now '+NAME[dirOf(q)])+(btnOf(q)?' with '+btnOf(q):'');
+ const a=keysOf(p),b=keysOf(q),out=a.filter(k=>!b.includes(k)),add=b.filter(k=>!a.includes(k));if(btnOf(q))add.push(atkKey(q));
+ return[out.length?'Let go of '+out.join(' and '):'',add.length?(out.length?'press ':a.length?'Add ':'Press ')+add.join(' and ')+(add.length>1?' together':''):''].filter(Boolean).join(', ')};
+const before=t=>{const q=cues(cur(),-40,t);return q.length>1?q.at(-2)[1]:'n'};
+const seqText=(t,d)=>[diffText(before(t),d),INFO[cur()].say];
+const seqFault=e=>{const Q=SEQ[cur()],w=Q.steps[e.i],p=Q.steps[e.i-1]||'n',n=diffText(p,w),c=cur();
+ if(c==='ew'&&e.i===3)return e.tok==='d+2'?['2 came too early',onKeys()?`Press ${kF()} and ${letter('a2')} at the same moment.`:'Press 2 at the same moment as down-forward.']:e.held?['Too slow to down-forward',n+'.']:['Wrong last input',n+'.'];
+ if(c==='iw'&&e.i===1&&btnOf(e.tok||''))return['Still crouching','Let go of down completely, then attack.'];
+ if(c==='iw'&&e.i===2&&e.held)return['Attack came too late','Press it right after you let go of down.'];
+ if(e.held&&w==='n')return['Held too long',n+' sooner.'];
+ return[e.held?'Too slow':'Missed a step','Next was: '+n+'.']};
+const seqGrade=q=>{const Q=SEQ[cur()],e=q.seg.map((v,i)=>v-Q.gaps[i]);let i=0;e.forEach((v,k)=>{if(v>e[i])i=k});const w=diffText(Q.steps[i],Q.steps[i+1])+' sooner';
+ if(cur()==='ew'){const j=q.jf,b=onKeys()?letter('a2'):'2';if(j===0){spark=sim.t;foeHop=sim.t;return['perfect','Electric!','']}if(S.easy&&Math.abs(j)===1){foeHop=sim.t;return['good','Almost electric',`${b} was 1 frame ${j>0?'late':'early'}`]}foeHop=sim.t;return['late','Wind God Fist',`${b} was ${Math.abs(j)} frame${Math.abs(j)>1?'s':''} ${j>0?'late':'early'}`]}
+ if((cur()==='bs'||cur()==='dk')&&q.seg[2]<4)return['early','Early','Let the dash travel a little first'];
+ return e[i]<=(S.easy?4:2)?['perfect','Perfect','']:e[i]<=(S.easy?8:4)?['good','Good',w]:['late','Late',w]};
+const learnSeq=(d,b)=>{const c=learnNext();if(!c)return;const tok=d+(b?'+'+b:''),w=c[1],ok=btnOf(w)?!!b&&d===dirOf(w)&&(cur()==='iw'||b===btnOf(w)):tok===w||SEQ[cur()].alt&&w==='u'&&tok==='d'&&false;
+ if(!ok){if(tok===learn.cur||!b&&d===learn.raw)return;learn.raw=d;const all=[...keysOf(learn.cur),...keysOf(w)],fine=!b&&keysOf(d).every(k=>all.includes(k));if(fine){if(btnOf(w)&&d===dirOf(w))say('Now press '+(onKeys()?atkKey(w):btnOf(w)),cur()==='ew'?'In a real electric it lands together with this.':'Quickly, while you stand up.','good');return}
+  say('Not yet',onKeys()?'Next: '+diffText(learn.cur,w)+'.':'The lane wants '+NAME[dirOf(w)]+(btnOf(w)?' with '+btnOf(w):'')+'.','bad');return}
+ while(learn.pos<c[0]-1){learn.pos++;handle(sim.step(learn.cur))}
+ learn.raw=d;learn.cur=dirOf(w);learn.pos=c[0];handle(sim.step(learn.cur,btnOf(w)));learn.i++;const L=PAT[cur()].len;while(learn.pos>=L*3){learn.pos-=L*2;learn.i-=PAT[cur()].cues.length*2}
+ const n=learnNext();say(...seqText(n[0],n[1]),'good')};
+// ---- reaction drills: an attack starts at a random moment and has to be answered in its window
+let rx=null,spark=0,foeHop=0;
+const RXW={tb:{from:12,to:32},lp:{from:14,to:28}};
+const rxPlan=t=>({ph:'wait',at:t+30+Math.random()*70,kind:cur()==='tb'?['1','2','1+2'][Math.random()*3|0]:Math.random()<.65?'low':'mid',got:'',gt:0,press:null});
+const rxEnd=(ok,word,sub,cls)=>{const q=rx.press===null?RXW[cur()].to:rx.press;rx.ph='end';rx.ok=ok;rx.et=sim.t;if(!play)return;
+ $('hRep').textContent=rx.press===null?'–':q;reps.push({clean:ok,total:q,seg:ok?[q]:null});if(reps.length>24)reps.shift();streak=ok?streak+1:0;pop(cls,word,sub);say(word+(ok&&rx.press!==null?', '+q+' frames':''),sub||'Wait for the next one.',ok?'good':'bad');
+ if(ok&&!win()&&S.auto&&streak%8===0&&S.speed<100){S.speed+=5;retimeSoon=true;save();ui();say('Faster: '+S.speed+'%','Eight in a row.','good',1500)}stats()};
+const rxTick=(d,hit)=>{const t=sim.t+1,W=RXW[cur()],B=q=>onKeys()?q.split('+').map(n=>letter('a'+n)).join(' and '):q.replace('+',' and ');if(!rx)rx=rxPlan(t);
+ if(rx.ph==='wait'){if(t>=rx.at){rx.ph='go';rx.t0=t;rx.d0=sim.dir;tone(now(),240,.18,.05)}return[play?d:'n','']}
+ if(rx.ph==='end'){if(t-rx.et>30)rx=rxPlan(t);return[play?d:'n','']}
+ const q=t-rx.t0;if(!play){d='n';if(cur()==='tb'){if(q===17)hit=rx.kind.replace('+','')}else d=rx.kind==='low'?q>=19?'df':'n':q>8?'b':'n'}
+ if(cur()==='tb'){for(const n of hit)if(!rx.got.includes(n)){rx.got+=n;if(!rx.gt){rx.gt=t;rx.press=q}}
+  const g=[...rx.got].sort().join('+'),full=g==='1+2'||g.length>1;
+  if(rx.gt&&(full||t-rx.gt>=3)){if(q<(S.easy?5:W.from))rxEnd(false,'Too early','Wait until you see which arm','early');else if(g===rx.kind)rxEnd(true,rx.press<=20?'Perfect':'Good','','perfect');else rxEnd(false,'Wrong break',`That was ${rx.kind==='1+2'?'both arms':rx.kind==='1'?'the left arm':'the right arm'}: ${B(rx.kind)}`,'miss')}
+  else if(q>W.to&&!rx.gt)rxEnd(false,'Too late',`${rx.kind==='1+2'?'Both arms':rx.kind==='1'?'Left arm':'Right arm'}: ${B(rx.kind)}`,'late')}
+ else{if(d==='df'&&sim.dir!=='df'&&rx.press===null)rx.press=q;
+  if(rx.kind==='low'){const from=W.from-(S.easy?6:0);if(rx.press!==null&&rx.press<from)rxEnd(false,'Too early','Wait until the leg comes at you','early');else if(rx.press!==null&&q>=Math.max(rx.press+1,20))rxEnd(true,'Parried','','perfect');else if(q>W.to)rxEnd(false,'Hit low',`Tap ${onKeys()?kF()+' and '+kD()+' together':'down-forward'}`,'late')}
+  else if(rx.press!==null)rxEnd(false,'That was a mid','Stay standing and hold back','miss');else if(q>=24){down(d)?rxEnd(false,'Hit by a mid','Do not crouch on mids','miss'):(rx.press=null,rxEnd(true,'Blocked','','good'))}}
+ return[d,hit]};
+const learnInput=d=>{if(d==='f'&&oneHold())d='n';const c=learnNext();if(!c||d===learn.raw)return;learn.raw=d;
+ if(d!==c[1]){if(d!=='n'||learn.cur!=='n')say('Not yet: '+NAME[d]+' was read',onKeys()?'Next: '+keyStep(...c)[0].replace(/^./,x=>x.toLowerCase())+'.':'The lane wants '+NAME[c[1]]+'.','bad');return}
+ while(learn.pos<c[0]-1){learn.pos++;handle(sim.step(learn.cur))}
+ learn.cur=d;learn.pos=c[0];handle(sim.step(d));learn.i++;if(learn.i>24){const L=PAT[cur()].len;while(learn.pos>=L*3){learn.pos-=L*2;learn.i-=PAT[cur()].cues.length*2}}
+ const n=learnNext();if(onKeys())return say(...keyStep(n[0],n[1]),'good');say({db:'Now down-back',b:'Now back',f:'Now forward',d:'Now down',df:'Now down-forward',n:'Let go to neutral'}[n[1]],{db:'Keep back held and add down.',b:d==='db'?'Lift down, keep back held.':'Press back again to dash.',f:cur()==='wd'?'A moment of plain forward.':'Press forward again to dash.',d:'Straight down, on its own.',df:'Roll into the slide.',n:d!=='n'&&n[0]<0?'Release back quickly.':'Release everything for an instant.'}[n[1]],'good')};
+const tick=()=>{
+ let last=null,hit='';while(queue.length&&queue[0].t<=tickMs(sim.t+1)){const q=queue[0];const at=q.k[0]==='a';if(last&&!at&&(S.easy||q.k===last.k||q.t-last.t>1.5))break;if(at){if(q.v)hit+=q.k[1]}else last=q;keys[q.k]=q.v;queue.shift()}
+ raw=resolve(keys);let d=raw;if(d==='f'&&play&&oneHold()&&S.mode!=='free')d='n';
+ if(!play){const w=script(cur(),sim.t+1-DB);d=dirOf(w);hit=w!==script(cur(),sim.t-DB)?btnOf(w):''}
+ else if(S.mode==='learn'){const c=learnNext();if(learn.pos>=c[0]-1){frozen=true;return false}learn.pos++;d=learn.cur}
+ else if(testOver)d='n';
+ if(isReact()){[d,hit]=rxTick(d,hit)}
+ handle(sim.step(d,hit));
+ if(play){sweep();dropped();walls()}else if(inWall()&&(leg==='b'?sim.x>=WALL:sim.x<=0)){fresh();beat0=DB;return true}recKeys();
+ if(play&&S.mode==='test'&&testStart!==null&&!testOver&&sim.t-testStart>=600){testOver=true;const x=Math.abs(sim.x),key=(cur()==='kbd'?'s':cur())+S.side,pc=Math.round(x/perfect()*100),nb=!(S.best[key]>=x);if(nb)S.best[key]=x;save();
+  say(`${x.toFixed(1)} metres, ${pc}% of a perfect run`,nb?'New best on this side. Press Start to run it again.':`Your best on this side is ${S.best[key].toFixed(1)} metres. Press Start to run it again.`,'good',9e4);play=false;demo=false;ui()}
+ // opponent chases at walking pace once you move
+ if(isReact()||cur()==='ew'||cur()==='iw')opp=1.5;else if(lastDash!==null&&opp-0>1.1||sim.x>.3)opp+=(sim.x-prevX)-(opp>1.5&&!fwdT()?.034:0);opp=Math.min(5.2,Math.max(1.4,opp));prevX=sim.x;
+ pose();return true};
+
+/* fighter: joints [x forward, y up] in metres */
+const J=['head','neck','hip','eF','hF','eB','hB','kF','fF','kB','fB'];
+const P={stand:[.1,1.62,.04,1.4,-.02,.9,.3,1.18,.48,1.4,.06,1.08,.3,1.26,.24,.52,.3,0,-.22,.5,-.38,0],
+ crouch:[.22,1.0,.12,.82,-.12,.42,.36,.66,.46,.92,.14,.6,.36,.8,.3,.46,.24,0,-.2,.3,-.4,0],
+ push:[-.06,1.52,-.1,1.3,-.04,.82,.2,1.12,.42,1.24,-.02,1.02,.24,1.12,.32,.56,.42,.06,-.34,.5,-.62,.04],
+ slide:[-.12,1.5,-.12,1.28,-.02,.8,.18,1.08,.4,1.2,-.04,.98,.22,1.1,.28,.44,.5,0,-.3,.46,-.4,0],
+ fpush:[.34,1.5,.24,1.3,.06,.84,.44,1.08,.62,1.28,.2,1.0,.44,1.12,.46,.6,.6,.08,-.24,.48,-.56,.06],
+ fslide:[.24,1.54,.16,1.32,.02,.84,.38,1.1,.54,1.32,.12,1.02,.36,1.18,.36,.48,.46,0,-.24,.46,-.44,.02],
+ block:[.02,1.58,-.02,1.36,-.06,.86,.24,1.16,.26,1.46,.14,1.12,.3,1.36,.22,.5,.3,0,-.24,.48,-.42,0],
+ side:[.06,1.54,.02,1.32,-.02,.82,.28,1.12,.46,1.32,.02,1.0,.26,1.18,.18,.48,.08,.02,-.1,.46,-.16,.0],
+ load:[.3,1.08,.18,.88,-.08,.46,.1,.62,.3,.46,.24,.7,.42,.86,.34,.48,.34,0,-.24,.3,-.44,0],
+ upper:[.2,1.74,.16,1.5,.1,.98,.44,1.52,.52,1.92,.0,1.2,.2,1.06,.3,.56,.3,0,-.16,.52,-.4,.04],
+ reach:[.3,1.5,.22,1.28,.02,.82,.3,1.0,.42,1.06,.14,.98,.36,1.02,.42,.46,.52,0,-.26,.48,-.5,0],
+ sweep:[-.1,1.02,-.1,.82,-.2,.4,.12,.72,.3,.9,-.28,.56,-.14,.36,.38,.24,.92,.07,-.4,.26,-.58,0],
+ mid:[.26,1.42,.18,1.22,.02,.78,.52,1.08,.96,1.04,.0,.96,.18,1.1,.4,.42,.46,0,-.3,.46,-.56,0],
+ hurt:[-.2,1.42,-.16,1.24,.0,.8,.1,1.1,.34,.98,-.2,.98,-.02,.86,.2,.46,.24,0,-.28,.44,-.4,0],
+ wave:[.42,1.12,.28,.94,.02,.52,.5,.8,.7,1.0,.18,.66,.46,.84,.46,.5,.56,0,-.3,.34,-.62,.02],
+ step:[.1,1.72,.04,1.5,0,1,.3,1.28,.5,1.44,.06,1.18,.3,1.3,.26,.72,.2,.24,-.12,.68,-.26,.2]};
+let me=[...P.stand],foe=[...P.stand];
+const mix=(a,b,k)=>{for(let i=0;i<a.length;i++)a[i]+=(b[i]-a[i])*k};
+const pose=()=>{const s=sim.state==='walk'?'side':sim.state;let q=s==='atk'?P[sim.st<4?'load':'upper']:SEQ[sim.tech]&&s==='dash'?P[(sim.sg<0?'f':'')+(sim.st<9?'push':'slide')]:P[s==='dash'&&sim.tech==='wd'?(sim.st<15?'wave':'fslide'):s==='dash'||s==='dash2'?((s==='dash2')!==(main(sim.tech)==='f')?'f':'')+(sim.st<9?'push':'slide'):s]||P.stand;
+ if(s==='run'){q=[...P.fslide];const w=Math.sin(sim.t*.42);q[14]=.2+w*.24;q[15]=.56;q[16]=.1+w*.5;q[17]=Math.max(0,.2*Math.cos(sim.t*.42));q[18]=.2-w*.24;q[19]=.56;q[20]=.1-w*.5;q[21]=Math.max(0,-.2*Math.cos(sim.t*.42))}
+ if(s==='walkb'||s==='walkf'){q=[...P.stand];const w=Math.sin(sim.t*.25)*.16;q[16]+=w;q[14]+=w/2;q[20]-=w;q[18]-=w/2}
+ if(rx&&rx.ph==='end'&&sim.t-rx.et<22&&!rx.ok)q=P.hurt;if(rx&&rx.ph==='end'&&rx.ok&&sim.t-rx.et<18)q=cur()==='lp'&&rx.kind==='low'?P.load:P.block;
+ mix(me,q,s==='atk'||s==='wave'||s==='dash'||s==='dash2'||s==='run'||s==='crouch'?.42:.3);
+ let f=[...P.stand];if(rx){if(rx.ph==='go'){const q=sim.t-rx.t0;if(cur()==='tb'){f=[...P.reach];const near=rx.kind==='1+2'||(rx.kind==='1')===(S.side>0),far=rx.kind==='1+2'||!near;if(near){f[6]=.6;f[7]=1.26;f[8]=1.0;f[9]=1.12}if(far){f[10]=.5;f[11]=1.16;f[12]=.96;f[13]=1.5}}else f=[...P[q<9?rx.kind==='low'?'crouch':'side':rx.kind==='low'?'sweep':'mid']]}else if(rx.ph==='end'&&rx.ok&&sim.t-rx.et<22&&!(cur()==='lp'&&rx.kind==='mid'))f=[...P.hurt]}
+ else if(foeHop&&sim.t-foeHop<26)f=[...P.hurt];
+ else if(sim.x>.3&&opp>1.25||fwdT()&&opp<1.45&&sim.state!=='stand'){const w=Math.sin(sim.t*.28)*.2;f[16]+=w;f[14]+=w/2;f[20]-=w;f[18]-=w/2}else f[1]+=Math.sin(sim.t*.08)*.015;mix(foe,f,rx?.4:.3);
+ if((s==='dash'||s==='dash2'||s==='wave')&&sim.st%4===0)trail.push({x:sim.x,p:[...me],t:sim.t});trail=trail.filter(o=>sim.t-o.t<12)};
+const A=$('arena').getContext('2d'),L=$('lane').getContext('2d');
+const fit=(c)=>{const e=c.canvas,r=Math.min(2,devicePixelRatio||1),w=e.clientWidth,h=e.clientHeight;if(e.width!==Math.round(w*r)||e.height!==Math.round(h*r)){e.width=Math.round(w*r);e.height=Math.round(h*r)}c.setTransform(r,0,0,r,0,0);return[w,h]};
+const man=(c,p,x,gy,sc,face,K)=>{const X=i=>x+p[i*2]*face*sc,Y=i=>gy-p[i*2+1]*sc;
+ const limb=(col,w,...q)=>{c.strokeStyle=col;c.lineWidth=w*sc;c.beginPath();q.forEach((i,n)=>n?c.lineTo(X(i),Y(i)):c.moveTo(X(i),Y(i)));c.stroke()};
+ c.lineCap=c.lineJoin='round';
+ limb(K.skinD,.1,1,5,6);limb(K.capD,.15,6,6);
+ limb(K.legD,.22,2,9);limb(K.legD,.19,9,10);limb(K.skinD,.1,10,10);
+ c.strokeStyle=K.skinD;c.lineWidth=.09*sc;c.beginPath();c.moveTo(X(10),Y(10)-.03*sc);c.lineTo(X(10)+.14*face*sc,Y(10)-.03*sc);c.stroke();
+ // torso
+ const hx=X(2),hy=Y(2),nx=X(1),ny=Y(1),s=sc*face;c.fillStyle=K.top;c.beginPath();c.moveTo(hx-.15*s,hy);c.lineTo(nx-.2*s,ny+.06*sc);c.quadraticCurveTo(nx,ny-.1*sc,nx+.17*s,ny+.06*sc);c.lineTo(hx+.15*s,hy);c.closePath();c.fill();
+ c.fillStyle=K.topD;c.beginPath();c.moveTo(hx-.15*s,hy);c.lineTo(nx-.2*s,ny+.06*sc);c.lineTo(nx-.04*s,ny);c.lineTo(hx-.02*s,hy);c.closePath();c.fill();
+ limb(K.leg,.24,2,7);limb(K.leg,.2,7,8);
+ c.strokeStyle=K.skin;c.lineWidth=.09*sc;c.beginPath();c.moveTo(X(8),Y(8)-.03*sc);c.lineTo(X(8)+.15*s,Y(8)-.03*sc);c.stroke();
+ c.strokeStyle=K.sash;c.lineWidth=.1*sc;c.beginPath();c.moveTo(hx-.14*s,hy-.02*sc);c.lineTo(hx+.14*s,hy-.02*sc);c.stroke();
+ const sway=Math.sin(sim.t*.2)*.05;c.lineWidth=.05*sc;c.beginPath();c.moveTo(hx-.13*s,hy);c.quadraticCurveTo(hx-.28*s,hy+.1*sc,hx-(.3+sway)*s,hy+.3*sc);c.stroke();
+ // head
+ c.strokeStyle=K.skin;c.lineWidth=.12*sc;c.beginPath();c.moveTo(nx,ny);c.lineTo(X(0),Y(0));c.stroke();
+ c.fillStyle=K.skin;c.beginPath();c.ellipse(X(0),Y(0),.115*sc,.14*sc,0,0,7);c.fill();
+ c.fillStyle=K.hair;c.beginPath();c.ellipse(X(0)-.03*s,Y(0)-.05*sc,.135*sc,.125*sc,0,0,7);c.fill();
+ if(K.spike)for(const[a,b]of[[-.24,.02],[-.2,.16],[-.08,.24]]){c.beginPath();c.moveTo(X(0)-.12*s,Y(0)+.02*sc);c.lineTo(X(0)+a*s,Y(0)-b*sc);c.lineTo(X(0)+.02*s,Y(0)-.15*sc);c.fill()}
+ c.fillStyle=K.skin;c.beginPath();c.ellipse(X(0)+.045*s,Y(0)+.03*sc,.075*sc,.09*sc,0,0,7);c.fill();
+ c.strokeStyle=K.sash;c.lineWidth=.035*sc;c.beginPath();c.moveTo(X(0)-.13*s,Y(0)-.02*sc);c.lineTo(X(0)+.11*s,Y(0)-.05*sc);c.stroke();
+ limb(K.skin,.11,1,3,4);limb(K.cap,.16,4,4)};
+const ME={skin:'#e9ae87',skinD:'#b97658',top:'#fff4e6',topD:'#d9bfb0',leg:'#fff4e6',legD:'#cfb0a4',sash:'#138f8b',hair:'#2a0a12',cap:'#138f8b',capD:'#0b6663',spike:1};
+const FOE={skin:'#b87455',skinD:'#874c3c',top:'#5b1a33',topD:'#3f0f24',leg:'#2c0a18',legD:'#1f0610',sash:'#e8452f',hair:'#170409',cap:'#e8452f',capD:'#a92a1c'};
+// each stage: far scenery drawn first, then the floor. rep(parallax, step in metres, draw)
+const grad=(c,y0,y1,...q)=>{const g=c.createLinearGradient(0,y0,0,y1);q.forEach((v,i)=>g.addColorStop(i/(q.length-1),v));return g};
+const ridge=(c,w,hz,h,col,off,base,amp,f)=>{c.fillStyle=col;c.beginPath();c.moveTo(0,hz);for(let x=0;x<=w+12;x+=12){const q=(x+off)/h;c.lineTo(x,hz-h*(base+amp*Math.sin(q*f)+amp*.55*Math.sin(q*f*2.3+1)))}c.lineTo(w,hz);c.fill()};
+const lamp=(c,x,y,r,col,cap)=>{c.fillStyle=col;c.globalAlpha=.22;c.beginPath();c.arc(x,y,r*2.3,0,7);c.fill();c.globalAlpha=1;c.beginPath();c.ellipse(x,y,r,r*1.3,0,0,7);c.fill();c.fillStyle=cap;c.fillRect(x-r*.55,y-r*1.42,r*1.1,r*.24);c.fillRect(x-r*.55,y+r*1.2,r*1.1,r*.24);c.globalAlpha=.35;c.fillRect(x-r*.95,y-r*.4,r*1.9,1.5);c.fillRect(x-r*.95,y+r*.4,r*1.9,1.5);c.globalAlpha=1};
+const pagoda=(c,x,y,u,col,lit)=>{for(let i=0;i<4;i++){const W=u*(1.5-i*.26),Y=y-i*u*.62;c.fillStyle=col;c.fillRect(x-W*.3,Y-u*.42,W*.6,u*.44);c.beginPath();c.moveTo(x-W*.72,Y-u*.34);c.quadraticCurveTo(x-W*.36,Y-u*.42,x-W*.26,Y-u*.66);c.lineTo(x+W*.26,Y-u*.66);c.quadraticCurveTo(x+W*.36,Y-u*.42,x+W*.72,Y-u*.34);c.fill();c.fillStyle=lit;c.fillRect(x-W*.1,Y-u*.26,W*.2,u*.16)}c.fillStyle=col;c.fillRect(x-u*.03,y-u*3.2,u*.06,u*.8)};
+const STAGE={
+ dojo:{floor:['#7c2f2c','#c06a45'],line:'#6b2627',mark:'#ffe9cf',edge:'#5c1a22',wall:['#4c1220','#7a2536','#ffcf8f'],drift:'#ffd0c4',
+  back(c,w,h,hz,sc,cam,rep){c.fillStyle=grad(c,0,hz,'#d9434a','#f2704a','#ffc48a');c.fillRect(0,0,w,h);
+   c.fillStyle='#ffd79c';c.globalAlpha=.35;c.beginPath();c.arc(w*.5,h*.46,h*.36,0,7);c.fill();c.globalAlpha=1;c.fillStyle='#fff0cc';c.beginPath();c.arc(w*.5,h*.46,h*.26,0,7);c.fill();
+   rep(.05,5,(x,i)=>{c.fillStyle='#ffd9b0';c.globalAlpha=.55;for(const[a,b,q]of[[0,.16,1.1],[.7,.19,.8],[2.4,.3,.9]]){c.beginPath();c.roundRect(x+a*sc,h*b,q*sc,h*.022,h*.011);c.fill()}c.globalAlpha=1});
+   ridge(c,w,hz,h,'#e07052',cam*sc*.08,.15,.05,2.9);rep(.12,7.3,x=>pagoda(c,x+2*sc,hz-h*.06,h*.12,'#b5434a','#ffd79c'));ridge(c,w,hz,h,'#a8323a',cam*sc*.18,.05,.025,4.7);
+   rep(.34,4.6,x=>{const X=x+.9*sc;c.strokeStyle='#6a1b2c';c.lineWidth=.12*sc;c.lineCap='round';c.beginPath();c.moveTo(X,hz);c.quadraticCurveTo(X+.12*sc,hz-.6*sc,X-.08*sc,hz-1.05*sc);c.stroke();for(const[a,b,q,k]of[[-.5,1.1,.42,'#d9566b'],[.42,1.15,.4,'#d9566b'],[-.05,1.42,.5,'#ee8791'],[-.3,1.28,.3,'#ffb3ae'],[.3,1.4,.26,'#ffb3ae']]){c.fillStyle=k;c.beginPath();c.arc(X+a*sc,hz-b*sc,q*sc,0,7);c.fill()}});
+   rep(.5,3.4,x=>{const p=.17*sc;c.fillStyle='#4c1220';c.fillRect(x,0,p,hz);c.fillStyle='#7a2536';c.fillRect(x,0,p*.28,hz);c.fillStyle='#4c1220';c.fillRect(x,hz-.42*sc,3.4*sc,.07*sc);for(let k=1;k<6;k++)c.fillRect(x+k*.567*sc,hz-.42*sc,.045*sc,.42*sc);
+    c.strokeStyle='#4c1220';c.lineWidth=2;c.beginPath();c.moveTo(x+1.78*sc,0);c.lineTo(x+1.78*sc,h*.13);c.stroke();lamp(c,x+1.78*sc,h*.2,.16*sc,'#fff0cf','#4c1220')});
+   c.fillStyle='#4c1220';c.fillRect(0,0,w,h*.045);c.fillStyle='#7a2536';c.fillRect(0,h*.045,w,3)},
+  shine(c,w,h,hz,sc,cam,rep){c.fillStyle='#ffd79c';c.globalAlpha=.16;c.beginPath();c.moveTo(w*.38,hz);c.lineTo(w*.62,hz);c.lineTo(w*.78,h);c.lineTo(w*.22,h);c.fill();c.globalAlpha=1}},
+ lab:{floor:['#0f4a55','#176a74'],line:'#2f97a0',mark:'#e9fffb',edge:'#0b3841',wall:['#0b3841','#2f97a0','#ffcf5c'],drift:null,
+  back(c,w,h,hz,sc,cam,rep){c.fillStyle=grad(c,0,hz,'#1d7480','#46aab0');c.fillRect(0,0,w,h);c.strokeStyle='#7fd0d0';c.lineWidth=1;c.globalAlpha=.45;c.beginPath();rep(.8,.5,x=>{c.moveTo(x,0);c.lineTo(x,hz)});for(let y=hz;y>0;y-=.5*sc*.8){c.moveTo(0,y);c.lineTo(w,y)}c.stroke();
+   c.globalAlpha=.8;c.lineWidth=2;c.beginPath();rep(.8,2,x=>{c.moveTo(x,0);c.lineTo(x,hz)});c.stroke();c.globalAlpha=1;
+   rep(.8,6,x=>{c.fillStyle='#125863';c.beginPath();c.roundRect(x+1.1*sc,h*.09,2.6*sc,h*.3,8);c.fill();c.fillStyle='#bdf0ea';c.globalAlpha=.9;for(let i=0;i<9;i++){const q=.3+.7*Math.abs(Math.sin(i*1.7+sim.t*.05));c.fillRect(x+(1.32+i*.25)*sc,h*.35-h*.2*q,.13*sc,h*.2*q)}c.globalAlpha=1});
+   c.fillStyle='#e9fffb';rep(.8,3,x=>c.fillRect(x+.3*sc,0,2.4*sc,h*.02));c.fillStyle='#0b3841';c.fillRect(0,hz-.12*sc,w,.12*sc);c.fillStyle='#ffcf5c';c.fillRect(0,hz-.12*sc,w,3)},shine(){}},
+ snow:{floor:['#5d8ea0','#a9cbd2'],line:'#4a7c90',mark:'#0e2c3d',edge:'#eaf6f7',wall:['#8c2331','#c93f43','#ffe2a8'],drift:'#ffffff',
+  back(c,w,h,hz,sc,cam,rep){c.fillStyle=grad(c,0,hz,'#14354f','#2f6e8a','#8cc3cb');c.fillRect(0,0,w,h);c.fillStyle='#e9f6ee';for(let i=0;i<40;i++)c.fillRect((i*137.5)%w,(i*61.3)%(hz*.55),i%3?1.5:2.5,i%3?1.5:2.5);
+   c.globalAlpha=.18;c.beginPath();c.arc(w*.5,h*.3,h*.24,0,7);c.fill();c.globalAlpha=1;c.beginPath();c.arc(w*.5,h*.3,h*.15,0,7);c.fill();
+   ridge(c,w,hz,h,'#cfe6ea',cam*sc*.06,.24,.08,2.3);ridge(c,w,hz,h,'#6fa5b6',cam*sc*.1,.15,.05,3.4);rep(.13,8,x=>pagoda(c,x+5*sc,hz-h*.04,h*.12,'#275a72','#ffd98f'));
+   rep(.3,1.5,(x,i)=>{const t=(1.1+.5*Math.abs(Math.sin(i*2.1)))*sc;for(let k=0;k<3;k++){const W=(.62-k*.15)*sc,Y=hz-t*(.12+k*.27);c.fillStyle='#1f5266';c.beginPath();c.moveTo(x-W,Y);c.lineTo(x,Y-t*.42);c.lineTo(x+W,Y);c.fill();c.fillStyle='#eaf6f7';c.beginPath();c.moveTo(x-W*.5,Y-t*.21);c.lineTo(x,Y-t*.42);c.lineTo(x+W*.5,Y-t*.21);c.quadraticCurveTo(x+W*.2,Y-t*.14,x,Y-t*.2);c.quadraticCurveTo(x-W*.2,Y-t*.14,x-W*.5,Y-t*.21);c.fill()}});
+   rep(.5,5.2,x=>{const a=x+.6*sc,b=x+3*sc,T=hz-2*sc;c.fillStyle='#c93f43';c.fillRect(a,T,.15*sc,2*sc);c.fillRect(b,T,.15*sc,2*sc);c.fillRect(a-.15*sc,T+.42*sc,b-a+.45*sc,.12*sc);c.fillStyle='#8c2331';c.fillRect(a,T,.05*sc,2*sc);c.fillRect(b,T,.05*sc,2*sc);c.beginPath();c.moveTo(a-.5*sc,T-.12*sc);c.quadraticCurveTo((a+b)/2,T+.1*sc,b+.65*sc,T-.12*sc);c.lineTo(b+.55*sc,T+.14*sc);c.lineTo(a-.4*sc,T+.14*sc);c.fill();c.strokeStyle='#eaf6f7';c.lineWidth=.07*sc;c.beginPath();c.moveTo(a-.5*sc,T-.14*sc);c.quadraticCurveTo((a+b)/2,T+.08*sc,b+.65*sc,T-.14*sc);c.stroke();
+    const l=x+4.3*sc;c.fillStyle='#38657a';c.fillRect(l-.06*sc,hz-.62*sc,.12*sc,.62*sc);c.fillRect(l-.2*sc,hz-.68*sc,.4*sc,.08*sc);c.fillRect(l-.16*sc,hz-.96*sc,.32*sc,.3*sc);c.fillStyle='#ffd98f';c.fillRect(l-.1*sc,hz-.9*sc,.2*sc,.19*sc);c.fillStyle='#eaf6f7';c.beginPath();c.ellipse(l,hz-.98*sc,.28*sc,.1*sc,0,Math.PI,0);c.fill()});
+   c.fillStyle='#eaf6f7';c.fillRect(0,hz-4,w,5)},shine(){}}};
+const MC={perfect:'#6fe3dc',good:'#fff4e6',late:'#ff9a76',early:'#ff9a76',miss:'#e8452f'};
+const drawArena=()=>{const[w,h]=fit(A),c=A,sc=h*.33,gy=h*.86,sd=S.side,hz=h*.7,Q=STAGE[S.stage]||STAGE.dojo,wall=inWall(),half=w/sc/2;
+ let cam;if(wall){const lo=-1.7+half,hi=WALL+1.7-half;cam=-sd*(lo>hi?WALL/2:Math.max(lo,Math.min(hi,sim.x)))}else cam=-sd*sim.x+sd*Math.min(opp,w/sc*.62)/2;
+ const mx=-sd*sim.x,fx_=mx+sd*opp,dz=sim.z*h*.045,sm=sc*(1-.07*sim.z),hop=foeHop&&sim.t-foeHop<26?Math.sin((sim.t-foeHop)/26*Math.PI)*.42*sc:0,X=v=>w/2+(v-cam)*sc,V=(v,k)=>w/2+(v-cam)*sc*k;
+ const rep=(par,step,f)=>{const o=cam*sc*par,s=step*sc;for(let i=Math.floor(o/s)-1;i*s-o<w+s;i++)f(i*s-o,i)};
+ Q.back(c,w,h,hz,sc,cam,rep);
+ // floor with a one metre grid
+ c.fillStyle=grad(c,hz,h,...Q.floor);c.fillRect(0,hz,w,h-hz);Q.shine(c,w,h,hz,sc,cam,rep);c.fillStyle=Q.edge;c.fillRect(0,hz,w,3);
+ const a=Math.floor(cam-w/sc)-1,b=Math.ceil(cam+w/sc)+1;c.strokeStyle=Q.line;c.lineWidth=1.5;c.beginPath();for(let v=a;v<b;v++){c.moveTo(V(v,.8),hz);c.lineTo(V(v,1.16),h)}for(const y of[.77,.93]){c.moveTo(0,h*y);c.lineTo(w,h*y)}c.stroke();
+ // reflections
+ c.save();c.globalAlpha=.13;c.translate(0,2*gy+4);c.scale(1,-1);man(c,me,X(mx),gy-dz,sm,sd,ME);if(!wall)man(c,foe,X(fx_),gy,sc,-sd,FOE);c.restore();
+ c.fillStyle='rgba(20,8,16,.42)';for(const q of wall?[mx]:[mx,fx_]){c.beginPath();c.ellipse(X(q),gy+3-(q===mx?dz:0),.52*sc,.065*sc,0,0,7);c.fill()}
+ // where each dash started, coloured by how it was timed
+ for(const m of marks){const x=X(-sd*m.x);c.fillStyle='rgba(20,8,16,.6)';c.beginPath();c.moveTo(x-10,gy+22);c.lineTo(x,gy+6);c.lineTo(x+10,gy+22);c.fill();c.fillStyle=MC[m.c];c.beginPath();c.moveTo(x-6.5,gy+20);c.lineTo(x,gy+9.5);c.lineTo(x+6.5,gy+20);c.fill()}
+ c.fillStyle=Q.mark;c.font='600 14px Saira,sans-serif';c.textAlign='center';for(let v=a;v<b;v++){const m=-v*sd;if(m%2===0&&(!wall||m>=0&&m<=WALL))c.fillText(Math.abs(m)+' m',V(v,1.1),h-7)}
+ if(wall)for(const[x0,out]of[[-.7,1],[WALL+.7,-1]]){const x=X(-sd*x0),d=out*sd,hit=sim.t-flash<14&&flash&&(out>0?leg==='b':leg==='f');
+  c.fillStyle=Q.wall[0];c.fillRect(d>0?x:x-w*2,0,w*2,h);const W=.34*sc;c.fillStyle=hit?Q.wall[2]:Q.wall[1];c.beginPath();c.moveTo(x,hz-h*.0);c.lineTo(x,0);c.lineTo(x+d*W,0);c.lineTo(x+d*W,h);c.lineTo(x-d*.12*sc,h);c.closePath();c.fill();
+  c.fillStyle=Q.wall[2];c.fillRect(d>0?x+W*.5:x-W*.5-4,h*.1,4,h*.55);
+  c.save();c.translate(x+d*W*1.75,h*.42);c.rotate(-Math.PI/2);c.font='700 24px "Saira Condensed",sans-serif';c.fillText(out>0?'Front wall':'Back wall',0,8);c.restore()}
+ if(!wall){man(c,foe,X(fx_),gy-hop,sc,-sd,FOE);const x0=X(mx),x1=X(fx_),y=h*.62;if(play&&Math.abs(x1-x0)>sc*1.9){const s=(opp).toFixed(1)+' m gap';c.font='600 14px Saira,sans-serif';const t=c.measureText(s).width/2+9,m=(x0+x1)/2;c.fillStyle='#270811';c.beginPath();c.roundRect(m-t,y-12,t*2,24,12);c.fill();c.fillStyle='#fbeee3';c.fillText(s,m,y+5)}}
+ if(!calm)for(const o of trail){c.globalAlpha=.22*(1-(sim.t-o.t)/12);man(c,o.p,X(-sd*o.x),gy,sc,sd,ME)}c.globalAlpha=1;
+ puffs=puffs.filter(o=>sim.t-o.t<22);for(const o of puffs){const q=sim.t-o.t;c.globalAlpha=.5*(1-q/22);c.fillStyle=S.stage==='snow'?'#fff':'#ffe3cc';c.beginPath();c.arc(X(-sd*(o.x+o.v*q)),gy-o.u*q*sc,o.r*sc*(1+q*.06),0,7);c.fill()}c.globalAlpha=1;
+ man(c,me,X(mx),gy-dz,sm,sd,ME);
+ if(rx&&rx.ph==='go'&&(S.easy||!play)){const tag=(i,t)=>{const x=X(fx_)-sd*foe[i*2]*sc,y=gy-foe[i*2+1]*sc;c.fillStyle='#6fe3dc';c.beginPath();c.arc(x,y,17,0,7);c.fill();c.fillStyle='#062826';c.font='700 22px "Saira Condensed",sans-serif';c.textAlign='center';c.fillText(t,x,y+7.5)};
+  if(cur()==='tb'){const K=n=>onKeys()?letter('a'+n):n,near=S.side>0?'1':'2',far=near==='1'?'2':'1';if(rx.kind.includes(far))tag(6,K(far));if(rx.kind.includes(near))tag(4,K(near))}
+  else if(sim.t-rx.t0>8){const x=X(fx_),t=rx.kind==='low'?'Low':'Mid';c.font='700 24px "Saira Condensed",sans-serif';c.textAlign='center';c.fillStyle=rx.kind==='low'?'#6fe3dc':'#fbeee3';c.beginPath();c.roundRect(x-34,gy-1.98*sc,68,32,6);c.fill();c.fillStyle='#270811';c.fillText(t,x,gy-1.98*sc+24)}}
+ if(spark&&sim.t-spark<16&&sim.t>=spark){const x=X(mx)+sd*me[8]*sc,y=gy-me[9]*sc,k=1-(sim.t-spark)/16;c.strokeStyle='#e9fbff';c.lineWidth=3.5*k+1;c.lineJoin='miter';c.beginPath();for(let i=0;i<9;i++){const a=i*.7+(sim.t>>1),R=sc*(.25+.4*((i*37)%10)/10);c.moveTo(x,y);c.lineTo(x+Math.cos(a)*R*.5+6,y+Math.sin(a)*R*.5-5);c.lineTo(x+Math.cos(a)*R*.62-6,y+Math.sin(a)*R*.62+5);c.lineTo(x+Math.cos(a)*R,y+Math.sin(a)*R)}c.stroke();c.fillStyle='#bfefff';c.globalAlpha=.5*k;c.beginPath();c.arc(x,y,sc*.24,0,7);c.fill();c.globalAlpha=1}
+ if(Q.drift&&!calm){c.fillStyle=Q.drift;const T=now()/1000;for(let i=0;i<26;i++){const z=.5+(i%5)*.18,x=(((i*173.3+T*18*z-cam*sc*z*.6+Math.sin(T+i)*14)%(w+40))+w+40)%(w+40)-20,y=(i*97.7+T*30*z)%h;c.globalAlpha=.75;c.beginPath();S.stage==='snow'?c.arc(x,y,2.6*z,0,7):c.ellipse(x,y,5*z,2.6*z,T*z+i,0,7);c.fill()}c.globalAlpha=1}
+ if(demo&&!play){c.textAlign='center';c.font='700 22px "Saira Condensed",sans-serif';const q='Demo. Press Start to take over',tw=c.measureText(q).width;c.fillStyle='#270811';c.beginPath();c.roundRect(w/2-tw/2-16,h*.3,tw+32,40,8);c.fill();c.fillStyle='#fbeee3';c.fillText(q,w/2,h*.3+27)}};
+const arrow=(c,x,y,d,r,col)=>{c.strokeStyle=c.fillStyle=col;if(d==='n'){c.beginPath();c.arc(x,y,r*.32,0,7);c.fill();return}
+ if(d.includes('+')){const b=btnOf(d);d=dirOf(d);if(d!=='n')arrow(c,x-5,y,d,r*.8,col);c.fillStyle=col;c.font='700 17px "Saira Condensed",sans-serif';c.textAlign='center';c.fillText(b,x+(d==='n'?0:11),y+6);return}
+ let[vx,vy]=VEC[d];vx*=S.side;const m=Math.hypot(vx,vy);vx/=m;vy/=m;c.lineWidth=3.2;c.lineCap=c.lineJoin='round';c.beginPath();c.moveTo(x-vx*r*.75,y-vy*r*.75);c.lineTo(x+vx*r*.75,y+vy*r*.75);const e=x+vx*r*.75,f=y+vy*r*.75;
+ c.moveTo(e-(vx+vy)*r*.65,f-(vy-vx)*r*.65);c.lineTo(e,f);c.lineTo(e-(vx-vy)*r*.65,f-(vy+vx)*r*.65);c.stroke()};
+// which physical keys to hold and tap: [key, from, to]
+const keyBlocks=(a,b)=>{const B=fwdT()?kF():kB(),D=kD(),F=kF(),P=PAT[cur()].len,C=PAT[cur()].cues,r=cur()==='wd'?[[F,-12,-8]]:[[B,-8,-4]];
+ for(let k=Math.max(0,Math.floor(a/P));k*P<=b+4;k++){const o=k*P;if(cur()==='wd')r.push([D,o-4,o+12],[F,o,o+16]);else if(cur()!=='kbd')r.push([B,o,o+C[1][0]],[B,o+C[2][0],o+C[3][0]]);
+  else if(S.grip===1)r.push([D,o+12,o+16],[F,o+20,o+24]);else r.push([B,o,o+20],[D,o+12,o+16])}return r};
+const drawKeys=(c,a,b,X,y,past)=>{c.textAlign='center';const hold=cur()==='kbd'&&S.grip===1,lift=cur()==='kbd'&&S.grip===0,duo=cur()==='wd';
+ if(hold){const x0=Math.max(64,X(0)),x1=c.canvas.clientWidth;if(x1>x0){c.fillStyle='#7d3345';c.fillRect(x0,y+26,x1-x0,16);c.fillStyle='#fbeee3';c.font='600 13px Saira,sans-serif';c.textAlign='left';c.fillText('keep '+kB()+' held',Math.max(x0+6,72),y+38.5);c.textAlign='center'}}
+ if(duo){for(const[k,s,e]of keyBlocks(a,b)){const x=X(s),W=X(e)-x-2,Y=k===kD()?y:y+21;c.globalAlpha=past(e)?.4:1;c.fillStyle=k===kD()?'#6fe3dc':'#fbeee3';c.beginPath();c.roundRect(x,Y,W,19,4);c.fill();c.fillStyle='#270811';c.font='700 17px "Saira Condensed",sans-serif';c.fillText(k,x+W/2,Y+15.5)}c.globalAlpha=1;return}
+ for(const[k,s,e]of keyBlocks(a,b)){const x=X(s),W=X(e)-x-2,low=lift&&k===kB()&&s>=0;c.globalAlpha=past(e)?.4:1;c.fillStyle=low?'#7d3345':k===kD()?'#6fe3dc':'#fbeee3';c.beginPath();c.roundRect(x,low?y+26:y,W,low?16:hold||lift?24:36,4);c.fill();
+  c.fillStyle=low?'#fbeee3':'#270811';c.font=(low?'600 13px':'700 20px')+' "Saira Condensed",sans-serif';c.fillText(k,x+(low?12:W/2),low?y+38.5:y+(hold||lift?19:25))}c.globalAlpha=1};
+// sequence lane: one thin row per physical key
+const SK={ss:['u'],sw:['u'],bs:['B','u'],dk:['F','B'],iw:['d','a2'],ew:['F','d','a2']};
+const live4=k=>k==='B'?backKey():k==='F'?(S.side>0?'r':'l'):k;
+const seqBlocks=(a,b)=>{const q=cues(cur(),a-60,b+60),r=[];SK[cur()].forEach((k,row)=>{const L=k==='B'?kB():k==='F'?kF():letter(k);let s=null;
+  if(k[0]==='a')q.forEach(([t,d])=>btnOf(d)&&r.push([L,t,t+4,row]));
+  else{q.forEach(([t,d])=>{const on=keysOf(d).includes(L);if(on&&s===null)s=t;if(!on&&s!==null){r.push([L,s,t,row]);s=null}})}});return r};
+const COL=['#6fe3dc','#fbeee3','#ffb199'];
+const seqLane=(c,w,h,hx,pf,T,X,base)=>{const n=SK[cur()].length,H=(n>2?51:44)/n-2,row=(L,x0,x1,y0,i,dim)=>{if(x1<0||x0>w)return;const W=Math.max(3,x1-x0-2),y=y0+i*(H+2);c.globalAlpha=dim?.4:1;c.fillStyle=COL[i];c.beginPath();c.roundRect(x0,y,W,H,4);c.fill();if(W>9){c.fillStyle='#270811';c.font=`700 ${Math.min(20,H+1.5)}px "Saira Condensed",sans-serif`;c.textAlign='center';c.fillText(L,x0+W/2,y+H/2+Math.min(20,H+1.5)*.35)}c.globalAlpha=1};
+ if(S.guide&&base!==null&&!testOver){const a=Math.floor(T-base-hx/pf),b=Math.ceil(T-base+(w-hx)/pf)+2;for(const[L,s,e,i]of seqBlocks(a,b))row(L,X(s+base),X(e+base),24,i,e+base<T-1);
+  c.fillStyle='#e3bcb5';c.font='600 13px Saira,sans-serif';c.textAlign='left';for(const[t]of cues(cur(),a,b))if(t>=0&&t%PAT[cur()].len===0)c.fillText(INFO[cur()].mark,X(t+base)+2,17)}
+ if(play)for(const o of krec){const i=SK[cur()].findIndex(k=>live4(k)===o.k||k==='a2'&&cur()==='iw'&&o.k[0]==='a'||k==='u'&&SEQ[cur()].alt&&o.k==='d');if(i>=0)row(letter(o.k),X(o.a),X(Math.min(T,o.b??T)),92,i)}
+ else for(const[L,s,e,i]of seqBlocks(-40,T-DB))if(s+DB<=T)row(L,X(s+DB),X(Math.min(T,e+DB)),92,i);
+ c.fillStyle='#fbeee3';c.fillRect(hx-1.5,8,3,h-14);c.textAlign='left';c.font='600 14px Saira,sans-serif';c.fillStyle='#270811';c.fillRect(0,24,64,46);c.fillRect(0,92,64,46);c.fillStyle='#e3bcb5';c.fillText('Press',12,42);c.fillText(play?'You':'Demo',12,110)};
+// reaction lane: when the attack started, when an answer counts, and where yours landed
+const reactLane=(c,w,h,frac)=>{const W=RXW[cur()],x0=Math.max(24,w*.08),x1=w-x0,F=q=>x0+(x1-x0)*q/44,y=62,H=34,from=S.easy?cur()==='tb'?5:W.from-6:W.from;c.fillStyle='#56182a';c.beginPath();c.roundRect(x0,y,x1-x0,H,5);c.fill();c.fillStyle='#6fe3dc';c.beginPath();c.roundRect(F(from),y,F(W.to)-F(from),H,5);c.fill();c.fillStyle='#270811';c.font='700 18px "Saira Condensed",sans-serif';c.textAlign='center';c.fillText('Answer here',F((from+W.to)/2),y+23);
+ c.fillStyle='#e3bcb5';c.font='600 14px Saira,sans-serif';c.textAlign='left';c.fillText('Attack starts',x0,y-10);c.textAlign='center';c.fillText(cur()==='tb'?'Throw lands':'Attack lands',F(cur()==='tb'?W.from:W.to),y+H+22);
+ if(rx&&rx.ph!=='wait'){const q=Math.min(44,(rx.ph==='go'?sim.t-rx.t0+frac:rx.et-rx.t0));c.fillStyle='#fbeee3';c.fillRect(F(q)-2,y-8,4,H+16);if(rx.press!==null){c.fillStyle=rx.ph==='end'&&!rx.ok?'#ffb199':'#fbeee3';c.beginPath();c.arc(F(Math.min(44,rx.press)),y+H/2,9,0,7);c.fill();c.strokeStyle='#270811';c.lineWidth=3;c.stroke()}}
+ else{c.fillStyle='#fbeee3';c.font='700 22px "Saira Condensed",sans-serif';c.textAlign='center';c.fillText('Wait for it',w/2,28)}};
+const simpleLane=(c,w,h,hx,pf,T,X,base)=>{const y1=24,y2=92;
+ if(S.guide&&base!==null&&!testOver){const a=Math.floor(T-base-hx/pf)-60,b=Math.ceil(T-base+(w-hx)/pf)+2;drawKeys(c,a,b,t=>X(t+base),y1,t=>t+base<T-1);
+  c.fillStyle='#e3bcb5';c.font='600 13px Saira,sans-serif';c.textAlign='left';for(const[t]of cues(cur(),a,b))if(t>=0&&t%PAT[cur()].len===0)c.fillText('Dash',X(t+base)+2,17)}
+ const hold=cur()==='kbd',role=k=>k===(S.side>0?'l':'r')?0:k==='d'?1:2,list=play||testOver?krec:keyBlocks(-9,sim.t-DB+2).map(([k,a,b])=>({n:k,k:k===kB()?S.side>0?'l':'r':k===kD()?'d':S.side>0?'r':'l',a:a+DB,b:b+DB})).filter(o=>o.a<=T).concat(hold&&S.grip===1&&T>DB?[{k:S.side>0?'l':'r',a:DB,b:null}]:[]);
+ c.textAlign='center';for(const o of list){const i=role(o.k),x0=X(o.a),x1=X(Math.min(T,o.b??T)),W=Math.max(3,x1-x0-2);if(x1<0||o.k==='u')continue;if(cur()==='wd'){const Y=i===1?y2:y2+21;c.fillStyle=i===1?'#6fe3dc':'#fbeee3';c.beginPath();c.roundRect(x0,Y,W,19,4);c.fill();if(W>11){c.fillStyle='#270811';c.font='700 17px "Saira Condensed",sans-serif';c.fillText(o.n||letter(o.k),x0+W/2,Y+15.5)}continue}const low=hold&&i===0&&(o.b??T)-o.a>8;c.fillStyle=low?'#7d3345':i===1?'#6fe3dc':'#fbeee3';c.beginPath();c.roundRect(x0,low?y2+26:y2,W,low?16:hold?24:36,4);c.fill();
+  if(!low&&W>11){c.fillStyle='#270811';c.font='700 20px "Saira Condensed",sans-serif';c.fillText(o.n||letter(o.k),x0+W/2,y2+(hold?19:25))}else if(low&&W>30){c.fillStyle='#fbeee3';c.font='600 13px "Saira Condensed",sans-serif';c.fillText(letter(o.k),Math.max(x0+12,76),y2+38.5)}}
+ c.fillStyle='#fbeee3';c.fillRect(hx-1.5,8,3,h-14);c.textAlign='left';c.font='600 14px Saira,sans-serif';c.fillStyle='#270811';c.fillRect(0,y1,64,44);c.fillRect(0,y2,64,44);c.fillStyle='#e3bcb5';c.fillText('Press',12,y1+18);c.fillText(play?'You':'Demo',12,y2+18);};
+// big keycaps: outlined when wanted, filled when pressed
+let capKey='';
+const caps=()=>{if(onKeys()&&isSeq()){let list,want={};
+  if(isReact()){list=cur()==='tb'?['a1','a2']:[backKey(),'d',live4('F')];if(cur()==='lp'&&S.side<0)list=[live4('F'),'d',backKey()];if(rx&&rx.ph==='go'&&(S.easy||!play)&&sim.t-rx.t0>5){if(cur()==='tb')for(const n of rx.kind.split('+'))want['a'+n]=1;else if(rx.kind==='low')want.d=want[live4('F')]=1;else want[backKey()]=1}}
+  else{list=SK[cur()].map(live4);const b=!play?DB:S.mode==='learn'?null:running()?beatMode()?beat0:lastDash:null;
+   if(b!==null){const q=sim.t-b;seqBlocks(q-60,q+4).forEach(([,s,e,i])=>{if(q>=s-1&&q<e-1)want[list[i]]=1})}
+   else if(!testOver){const p=S.mode==='learn'?learnNext()[0]:wanted(),w=cues(cur(),p,p)[0][1],K=keysOf(w);SK[cur()].forEach((k,i)=>{if(k[0]==='a'?btnOf(w):K.includes(letter(list[i])))want[list[i]]=1})}}
+  const lab=k=>k[0]==='a'?'attack '+k[1]:k==='d'?'down':k==='u'?'up':k===backKey()?'back':'forward',h=list.map(k=>`<span class="${want[k]?'want ':''}${(play?live[k]:want[k])?'on':''}">${letter(k)}<small>${lab(k)}</small></span>`).join('');if(h!==capKey)$('caps').innerHTML=capKey=h;return}
+ if(!onKeys()){if(capKey){capKey='';$('caps').innerHTML=''}return}
+ const back=S.side>0?'l':'r',fwd=S.side>0?'r':'l',one=S.grip===1&&cur()==='kbd',want={},P=PAT[cur()].len;
+ if(play&&S.mode!=='learn'&&running()||!play&&!testOver){const b0=!play?DB:beatMode()?beat0:lastDash,r=sim.t-b0;if(one&&r>=0)want[back]=1;for(const[k,a,b]of keyBlocks(r-60,r+4))if(r>=a-1&&r<b-1)want[k===kB()?back:k===kD()?'d':fwd]=1}
+ else if(!testOver){const p=S.mode==='learn'?learnNext()[0]:wanted(),m=S.mode!=='learn'&&needHold()?-1:p%P;if(cur()==='wd'){if(p===-12||m===0||m===12)want[fwd]=1;if(m===-4||m===0||m===20)want.d=1}else{if(one&&p>0||p===-8||p>=0&&m===0&&!(one&&p>0)||cur()!=='kbd'&&m===PAT[cur()].cues[2][0])want[cur()==='fd'?fwd:back]=1;if(cur()==='kbd'&&m===12)want.d=1;if(cur()==='kbd'&&S.grip===0&&(m===12||m===16))want[back]=1;if(one&&m===20)want[fwd]=1}}
+ const seq=S.side>0?[back,'d',fwd]:[fwd,'d',back],on=k=>play?live[k]:want[k],h=seq.map(k=>{const wd=cur()==='wd',fd=cur()==='fd',none=wd?k===back:k===fwd&&!one&&!fd||k!==fwd&&fd||k==='d'&&cur()==='bd';return none?'':`<span class="${want[k]?'want ':''}${on(k)?'on':''}">${letter(k)}<small>${k===back?one?'hold':'back':wd?k==='d'?'down':'forward':fd?'forward':'tap'}</small></span>`}).join('');
+ if(h!==capKey)$('caps').innerHTML=capKey=h};
+const drawLane=frac=>{const[w,h]=fit(L),c=L,pf=Math.max(6.5,Math.min(12,w/80)),hx=Math.max(120,w*.36),T=sim.t+frac,X=t=>hx+(t-T)*pf,ky=onKeys(),y1=26,y2=ky?106:80,yk=62,bh=36;
+ c.clearRect(0,0,w,h);const box=(x0,x1,y,d,on,dim)=>{if(x1<0||x0>w)return;const W=Math.max(2,x1-x0-2);c.globalAlpha=dim?.4:1;c.fillStyle=d==='n'?'#56182a':d==='db'||d==='df'?'#6fe3dc':on?'#fbeee3':'#ef8f78';c.beginPath();c.roundRect(x0,y,W,bh,4);c.fill();if(W>=16||d==='n'&&W>6)arrow(c,x0+Math.min(W/2,17),y+bh/2,d,9,d==='n'?'#fbeee3':'#270811');c.globalAlpha=1};
+ if(isReact())return reactLane(c,w,h,frac);
+ let base=null;if(!play&&!testOver)base=DB;else if(S.mode==='learn')base=sim.t-learn.pos;else if(!testOver)base=running()?beatMode()?beat0:lastDash:T-wanted();
+ if(ky&&isSeq())return seqLane(c,w,h,hx,pf,T,X,base);
+ if(ky&&S.easy)return simpleLane(c,w,h,hx,pf,T,X,base);
+ if(S.guide&&base!==null&&!testOver){const a=Math.floor(T-base-hx/pf)-40,b=Math.ceil(T-base+(w-hx)/pf)+2,q=cues(cur(),a,b+40);
+  q.forEach(([t,d],i)=>{const e=q[i+1]?q[i+1][0]:t+4;box(X(t+base),X(e+base),y1,d,false,t+base<T-2);
+   if(t>=0&&t%PAT[cur()].len===0){c.fillStyle='#e3bcb5';c.font='600 13px Saira,sans-serif';c.textAlign='left';c.fillText(isSeq()?INFO[cur()].mark:'Dash',X(t+base)+2,18)}})}
+ if(ky&&S.guide&&base!==null&&!testOver)drawKeys(c,Math.floor(T-base-hx/pf)-60,Math.ceil(T-base+(w-hx)/pf)+2,t=>X(t+base),yk,t=>t+base<T-2);
+ recs.forEach((r,i)=>{const e=recs[i+1]?recs[i+1].a:T;if(r.d!=='n'||e-r.a<40)box(X(r.a),X(e),y2,r.d,true)});
+ c.fillStyle='#fbeee3';c.fillRect(hx-1.5,8,3,h-14);
+ c.textAlign='left';c.font='600 14px Saira,sans-serif';c.fillStyle='#270811';c.fillRect(0,y1,64,bh);c.fillRect(0,y2,64,bh);c.fillStyle='#e3bcb5';c.fillText('Target',12,y1+23);if(ky){c.fillStyle='#270811';c.fillRect(0,yk,64,bh);c.fillStyle='#e3bcb5';c.fillText('Keys',12,yk+23)}c.fillText(play?'You':'Demo',12,y2+23);
+ fx=fx.filter(f=>sim.t-f.t<16);const f=fx.at(-1);if(f){c.font='700 20px "Saira Condensed",sans-serif';c.textAlign='left';c.fillStyle=f.g?'#6fe3dc':'#ffb199';c.fillText(f.s,hx+12,y2+25)}};
+
+/* panels */
+const LAB={kbd:['Dash slide','Down-back','Back','Neutral'],bd:['Dash slide','Neutral','Back','Neutral'],fd:['Dash slide','Neutral','Forward','Neutral'],wd:['Slide','Forward','Neutral','Down'],ss:['Up tap'],sw:['First up tap','Neutral'],bs:['First back tap','Neutral','Backdash','Up tap'],dk:['First forward tap','Neutral','Dash'],iw:['Down','Neutral to attack'],ew:['Forward','Neutral','Down'],lp:['Reaction'],tb:['Reaction']},TGT={kbd:[12,4,4,4],bd:[32,8,4,4],fd:[26,6,4,4],wd:[12,4,4,4],ss:[4],sw:[4,4],bs:[4,4,10,4],dk:[4,4,8],iw:[4,3],ew:[4,4,4],lp:[20],tb:[18]};
+const stats=()=>{const q=reps.filter(r=>r.seg).slice(-8),M=isReact()?44:isSeq()?Math.max(...SEQ[cur()].gaps)*3:PAT[cur()].len,RM=isReact()?22:isSeq()?SEQ[cur()].gaps.reduce((a,b)=>a+b)*1.2:M;
+ $('bars').innerHTML=LAB[cur()].map((l,i)=>{const v=q.length?q.reduce((s,r)=>s+r.seg[i],0)/q.length:0,t=TGT[cur()][i];return`<div class="row"><span>${l}</span><div class="track"><i style="width:${Math.min(100,v/M*100)}%"></i><u style="left:${t/M*100}%"></u></div><span>${q.length?v.toFixed(1):'–'} / ${t} f</span></div>`}).join('');
+ $('reps').innerHTML=reps.map(r=>`<i class="${r.clean?'':'x'}" style="height:${Math.min(100,r.total/(RM*2)*100)}%" title="${r.total} frames"></i>`).join('');
+ let s=isReact()?'Each answer adds a bar. Shorter means faster.':'Each rep adds a bar here. Even heights mean even rhythm.';if(reps.length>3){const a=reps.map(r=>r.total),m=a.reduce((x,y)=>x+y,0)/a.length,d=Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/a.length);s=isReact()?`Last ${a.length} answers: ${m.toFixed(1)} frames on average, ${reps.filter(r=>r.clean).length} right.`:`Last ${a.length} reps: ${m.toFixed(1)} frames on average, varying by about ${d.toFixed(1)}. ${d<1.5?'Very even.':d<4?'Getting even.':'Slow down until the bars level out.'}`}$('repsL').textContent=s};
+const plan=()=>{$('plan').innerHTML=PLAN.map((p,i)=>`<li><button data-i="${i}" aria-pressed="${S.plan===i}"><span>${p.n}</span><em>${S.done[i]?'Done':p.goal+(p.laps?' laps':' in a row')}</em><small>${p.s}</small></button></li>`).join('')};
+const INFO={
+ bd:{list:['Tap {B}, let go, then press {B} again and hold it while you slide.','Let go when the slide ends, then double tap again.'],when:'Use it to step out of range quickly.'},
+ fd:{list:['Tap {F}, let go, then press {F} again and hold it while you slide.','Let go before the next double tap. If you keep holding, you run.'],when:'Use it to get into range fast.'},
+ wd:{list:['Tap {F} and let go.','Press {D} and hold it, then add {F}. That is the slide.','Let go of {D}, then let go of {F}.','Repeat from {D}.'],when:'In Tekken 8 only characters with a crouch dash can do it: Kazuya, Jin, Devil Jin, Reina and Heihachi.'},
+ ss:{mark:'Step',say:'A quick tap, not a hold.',tip:'Keep the tap short. Holding it makes you jump.',list:['Tap {U} and let go at once to step into the background.','Tap {D} instead to step toward the camera. The trainer accepts both.'],when:'Use it to dodge straight attacks and punish from the side.'},
+ sw:{mark:'Walk',say:'Tap, then hold.',tip:'Hold the second press to keep circling.',list:['Tap {U} and let go.','Press {U} again and hold it to keep walking around the opponent.','{D} {D} does the same toward the camera.'],when:'Use it against moves that track a single sidestep.'},
+ bs:{mark:'Step',say:'Backdash first, then step.',tip:'Let the dash slide, then step out of it.',list:['Tap {B}, let go, press {B} again to backdash.','Let go of {B} and tap {U}.','Let go at once. The sidestep cancels the backdash.'],when:'Use it to back off and change angle. You cannot block during the step.'},
+ dk:{mark:'Block',say:'Dash in, then guard.',tip:'Dash in, then guard straight away.',list:['Tap {F}, let go, press {F} again to dash in.','Let go of {F} and hold {B} to block.'],when:'Use it to close distance without eating a counter hit.'},
+ iw:{mark:'Attack',say:'Down, neutral, attack. All quick.',tip:'Down, neutral, attack. Keep it tight.',list:['Tap {D} and let go completely.','Press an attack, such as {2}, right after. The attack comes out as a while standing move.'],when:'Use it for strong while standing moves without a real crouch.'},
+ ew:{mark:'Electric',say:'{F}, neutral, {D}, then {F} and {2} together.',tip:'{F} and {2} have to land on the same frame.',list:['Tap {F} and let go.','Press {D} and hold it.','Press {F} and {2} at exactly the same moment, with {D} still held.'],when:'Mishima characters only. If {2} is late you get a normal Wind God Fist. Start at 40% speed.'},
+ lp:{list:['When a low comes, tap {D} and {F} together. That is down-forward.','When a mid comes, do not duck. Stay standing or hold {B}.'],when:'Low attacks start with the opponent dropping down. Turn Easy mode off to hide the labels.'},
+ tb:{list:['Left arm reaching: press {1}.','Right arm reaching: press {2}.','Both arms: press {1} and {2} together.'],when:'Watch the arms, not the body. Turn Easy mode off to hide the labels.'}};
+for(const k in INFO)for(const p of['say','tip'])if(INFO[k][p]){const v=INFO[k][p];Object.defineProperty(INFO[k],p,{get:()=>fill(v)})}
+const fill=x=>x.replaceAll('{U}',onKeys()?letter('u'):'up').replaceAll('{1}',onKeys()?letter('a1'):'1').replaceAll('{2}',onKeys()?letter('a2'):'2').replaceAll('{B}',kB()).replaceAll('{F}',kF()).replaceAll('{D}',kD());
+const KN=c=>c.replace(/^Key|^Digit/,'').replace('Arrow','')+(c.startsWith('Arrow')?' arrow':'');
+const ui=()=>{$('coach').classList.toggle('keys',onKeys());$('tech').value=S.tech;for(const b of $('mode').children){b.setAttribute('aria-pressed',S.mode===b.dataset.v);b.hidden=!modesFor(S.tech).includes(b.dataset.v)}$('hRepL').textContent=isReact()?'frames to react':isSeq()?'frames to do it':'frames per rep';$('gap').hidden=isReact();$('atk').hidden=!isSeq();
+ $('go').textContent=play?'Stop':'Start';$('speed').value=S.speed;$('speedV').textContent=S.speed+'%';for(const k of['auto','guide','sound','easy'])$(k).checked=S[k];
+ $('side').textContent=S.side>0?'Facing right (1P)':'Facing left (2P)';$('socd').value=S.socd;$('off').value=S.off;$('offV').textContent=S.off+' ms';
+ $('binds').innerHTML=[['l','Left'],['d','Down'],['r','Right'],['u','Up'],['a1','Attack 1'],['a2','Attack 2'],['a3','Attack 3'],['a4','Attack 4']].map(([k,n])=>`<button data-k="${k}">${binding===k?'Press a key':n+': '+(S.binds[k].map(KN).join(' or ')||'none')}</button>`).join('');
+ $('how').innerHTML=HOW.map((x,i)=>`<button data-i="${i}" aria-pressed="${S.grip===i}">${fill(x[0])}</button>`).join('');const inf=INFO[S.tech];$('howH').textContent=inf?$('tech').selectedOptions[0].textContent+': how to do it':'How to move your fingers';const words=x=>onKeys()?fill(x):x.replaceAll('{B}','back').replaceAll('{F}','forward').replaceAll('{D}','down').replaceAll('{U}','up').replaceAll('{1}','1').replaceAll('{2}','2');
+ $('howT').innerHTML='<ol>'+(inf?inf.list:HOW[S.grip][1]).map(x=>`<li>${inf?words(x):fill(x)}</li>`).join('')+'</ol>'+(inf?`<p>${words(inf.when)}</p>`:'');$('six').hidden=!!inf&&S.tech!=='wd';$('scene').value=S.stage;plan();stats()};
+const pick=(id,k)=>$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;S[k]=b.dataset.v;S.plan=-1;save();b.blur();stopRun('Ready',HINT[S.mode])};
+const HINT={learn:'The lane waits for each input. Best place to start.',rhythm:'Match the lane and the beat at your chosen speed.',free:'No beat. Every rep is measured and coached.',wall:'Backdash to one wall, dash forward to the other, and beat your lap time. Pick Wavedash to start at the back wall and wavedash forward.',react:'Attacks come at random. Read them and answer.',test:'How far can you go in 10 seconds at full speed?'};
+pick('mode','mode');
+$('tech').onchange=e=>{S.tech=e.target.value;S.plan=-1;const m=modesFor(S.tech);if(!m.includes(S.mode))S.mode=m.includes('rhythm')?'rhythm':m[0];save();e.target.blur();reps=[];$('hRep').textContent='–';stopRun('Ready',HINT[S.mode])};
+$('go').onclick=()=>{$('go').blur();toggle()};
+$('speed').oninput=e=>{S.speed=+e.target.value;save();retime();$('speedV').textContent=S.speed+'%'};$('speed').onchange=e=>e.target.blur();$('speed').onpointerup=e=>e.target.blur();
+for(const k of['auto','guide','sound','easy'])$(k).onchange=e=>{S[k]=e.target.checked;if(k==='easy')stopRun('Easy mode '+(S.easy?'on':'off'),S.easy?'Wide timing, and the beat follows you.':'Tight timing, and you follow the beat.');if(k==='sound')wake();save();e.target.blur()};
+$('side').onclick=e=>{S.side*=-1;save();e.target.blur();stopRun('Sides swapped','Back is now '+(S.side>0?'left':'right')+'.')};
+$('reset').onclick=e=>{e.target.blur();reps=[];$('hRep').textContent='–';stopRun('Stats cleared','Your plan progress is kept.')};
+$('scene').onchange=e=>{S.stage=e.target.value;save();e.target.blur()};
+$('socd').onchange=e=>{S.socd=e.target.value;save();e.target.blur()};$('off').oninput=e=>{S.off=+e.target.value;$('offV').textContent=S.off+' ms';save()};$('off').onpointerup=e=>e.target.blur();$('off').onchange=e=>e.target.blur();
+$('binds').onclick=e=>{const b=e.target.closest('button');if(b){binding=b.dataset.k;ui()}};
+$('how').onclick=e=>{const b=e.target.closest('button');if(b){S.grip=+b.dataset.i;save();ui();stopRun('Ready',HINT[S.mode])}};
+$('plan').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,p=PLAN[i];S.plan=i;S.tech=p.tech;S.mode=p.mode;S.speed=p.speed;S.guide=p.guide;S.sound=p.sound!==false;if(p.swap)S.side*=-1;save();reps=[];stopRun('Loaded: '+p.n,`Target: ${p.goal} ${p.laps?'laps':'clean in a row'}.${p.swap?' Back is now '+(S.side>0?'left':'right')+'.':''}`);$('stage').scrollIntoView({behavior:calm?'auto':'smooth',block:'start'})};
+
+const loop=()=>{requestAnimationFrame(loop);pollPad();const n=now();
+ if(n-t0-(sim.t-anchor)*dur>400){anchor=sim.t;t0=n}
+ frozen=false;while(tickMs(sim.t+1)<=n&&!testOver){if(!tick()){break}if(retimeSoon){retimeSoon=false;anchor=sim.t;t0=n;dur=1000/60/spd();sched=Math.max(sched,sim.t+1)}}
+ if(frozen){flush();anchor=sim.t;t0=n}
+ schedule();
+ const fr=frozen||testOver?0:Math.max(0,Math.min(1,(n-tickMs(sim.t))/dur));
+ drawArena();drawLane(fr);
+ prompt();caps();
+ $('hStreak').textContent=streak;$('hDist').textContent=(play&&S.mode==='test'&&testStart===null?0:inWall()?leg==='b'?WALL-sim.x:sim.x:Math.abs(sim.x)).toFixed(1);const dl=inWall()?`m to ${leg==='b'?'back':'front'} wall, lap ${laps+1}`:S.mode==='test'&&play?'metres in 10 seconds':sim.x<-.05||fwdT()?'metres forward':'metres back';if($('hDistL').textContent!==dl)$('hDistL').textContent=dl;
+ const v=VEC[resolve(live)],r=padEl.clientWidth*.3;padEl.firstElementChild.style.transform=`translate(${v[0]*S.side*r}px,${v[1]*r}px)`};
+if(!modesFor(S.tech).includes(S.mode))S.mode=modesFor(S.tech)[0];
+fresh();beat0=DB;
+say(onKeys()&&S.tech==='kbd'?`Tap ${kB()}, hold ${kB()}, then ${kD()} ${kF()}, ${kD()} ${kF()}`:'Watch the demo, then try it','Press Start or any direction. It waits for you, and you can miss without starting over.');ui();loop();
+}
+</script></body></html>

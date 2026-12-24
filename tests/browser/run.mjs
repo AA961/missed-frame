@@ -1,0 +1,912 @@
+// Drives the built app with real key presses.
+// Usage: npm run build && npm run build:single && npm run test:browser [part ...]
+// Parts: practice replay bindings electric modes library data screen desktop tablet offline speed lab labhands labkeep labpad labown labsizes labspeed start controllers thumb fighter
+import { existsSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { preview } from 'vite'
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
+const require = createRequire(process.env.PLAYWRIGHT_HOME ? `${process.env.PLAYWRIGHT_HOME}/` : import.meta.url)
+const { chromium } = require('playwright')
+const file = resolve(root, 'dist-single/index.html')
+if (!existsSync(file)) throw new Error('Run "npm run build:single" first')
+const address = process.env.APP_URL ?? pathToFileURL(file).href
+
+let failures = 0
+const check = (name, isOk, detail = '') => {
+  if (!isOk) failures++
+  console.log(`${isOk ? 'ok  ' : 'FAIL'} ${name}${isOk || detail === '' ? '' : `: ${detail}`}`)
+}
+// Software drawing, so the 3D parts also run on machines without a graphics card.
+const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+const DRIVER_NOTES = /GPU stall|GL Driver Message|software WebGL/
+/** The normal start, only with the quick drawing, because these tests run without a graphics card. */
+const QUICK = { version: 2, arena: { quality: 'low' }, lab: { graphics: { quality: 'flat' } } }
+/** `start` are the stored settings. `null` is someone who opens the app for the first time. */
+const open = async (size = { width: 1366, height: 768 }, start = QUICK) => {
+  const context = await browser.newContext({ viewport: size, acceptDownloads: true })
+  // Only for the first opening. After a reload the app has to find what it saved itself.
+  if (start) await context.addInitScript((start) => { try { if (performance.getEntriesByType('navigation')[0]?.type !== 'reload') localStorage.setItem('tekken-execution-lab/settings', JSON.stringify(start)) } catch { /* a page without storage */ } }, start)
+  const page = await context.newPage()
+  page.setDefaultTimeout(8000)
+  page.problems = []
+  page.on('console', (message) => ['error', 'warning'].includes(message.type()) && !DRIVER_NOTES.test(message.text()) && page.problems.push(message.text()))
+  page.on('pageerror', (error) => page.problems.push(error.message))
+  await page.goto(address)
+  await page.waitForSelector('.practice')
+  return page
+}
+/** Opens the Controller Lab with the given settings. "flat" is the quick drawing without 3D. */
+const openLab = async ({ quality = 'flat', mode = 'watch' } = {}, size) => {
+  const page = await open(size, { version: 2, techniqueId: 'kbd', isTimed: false, hasAutoFullscreen: false, arena: { quality: 'low' }, lab: { mode, graphics: { quality } } })
+  await page.click('nav >> text=Controller Lab')
+  await page.waitForSelector('.lab canvas')
+  await page.waitForTimeout(quality === 'flat' ? 250 : 1500)
+  return page
+}
+const canvasData = (page, how) => page.evaluate((how) => {
+  const canvas = document.querySelector('.stage canvas, .lab canvas')
+  const small = document.createElement('canvas')
+  Object.assign(small, { width: 160, height: 90 })
+  small.getContext('2d').drawImage(canvas, 0, 0, 160, 90)
+  if (how === 'picture') return small.toDataURL()
+  const { data } = small.getContext('2d').getImageData(0, 0, 160, 90)
+  return new Set(Array.from({ length: data.length / 4 }, (_, index) => (data[index * 4] >> 3) * 1024 + (data[index * 4 + 1] >> 3) * 32 + (data[index * 4 + 2] >> 3))).size
+}, how)
+/** How many different colours the picture has. An empty one has very few. */
+const colours = (page) => canvasData(page, 'colours')
+const picture = (page) => canvasData(page, 'picture')
+/** A controller that only exists in this test. */
+const plug = (page, { id, mapping, axes, buttons }) => page.evaluate(({ id, mapping, axes, buttons }) => {
+  const pad = { index: 0, id, mapping, connected: true, timestamp: performance.now(), axes, buttons: Array.from({ length: buttons }, () => ({ pressed: false, touched: false, value: 0 })) }
+  window.pads = [pad]
+  navigator.getGamepads = () => window.pads
+  const event = new Event('gamepadconnected')
+  event.gamepad = pad
+  window.dispatchEvent(event)
+}, { id, mapping, axes, buttons })
+const setPad = (page, index, value) => page.evaluate(([index, value]) => { window.pads[0].buttons[index] = { pressed: value > 0.5, touched: value > 0, value }; window.pads[0].timestamp = performance.now() }, [index, value])
+const wait = (page, ms) => page.waitForTimeout(ms)
+const down = async (page, code, ms = 45) => { await page.keyboard.down(code); await wait(page, ms) }
+const up = async (page, code, ms = 45) => { await page.keyboard.up(code); await wait(page, ms) }
+const backdash = async (page, reps, { back = 'KeyA', forward = 'KeyD', crouch = 'KeyS' } = {}) => {
+  await down(page, back); await up(page, back); await down(page, back, 170)
+  for (let rep = 0; rep < reps; rep++) { await down(page, crouch); await up(page, crouch, 25); await down(page, forward); await up(page, forward, 130) }
+}
+/** The method that lets go of back in every round. */
+const releaseBackdash = async (page, reps) => {
+  await down(page, 'KeyA'); await up(page, 'KeyA'); await down(page, 'KeyA', 170)
+  for (let rep = 0; rep < reps; rep++) { await down(page, 'KeyS'); await up(page, 'KeyS', 45); await up(page, 'KeyA', 45); await down(page, 'KeyA', 170) }
+}
+const text = (page, selector) => page.locator(selector).first().innerText()
+const streak = async (page) => Number(await text(page, '.score dd'))
+const closeWith = async (page, name) => {
+  check(`${name}: no console errors`, page.problems.length === 0, page.problems.slice(0, 3).join(' | '))
+  await page.context().close()
+}
+
+const checkSizes = async (sizes) => {
+  for (const [width, height] of sizes) {
+    const page = await open({ width, height })
+    const isDesktop = width >= 1280
+    const wide = async (name) => {
+      const over = await page.evaluate(() => Math.max(document.documentElement.scrollWidth - innerWidth, ...[...document.querySelectorAll('.view')].map((item) => item.scrollWidth - item.clientWidth)))
+      check(`${width}x${height} ${name}: nothing sticks out sideways`, over <= 1, `${over}px`)
+    }
+    // Phones choose the layout in Settings, so only the default one is looked at here.
+    const canPickLayout = await page.isVisible('[aria-label="Layout"]')
+    if (!canPickLayout) await wide('beginner')
+    for (const layout of canPickLayout ? ['beginner', 'advanced', 'focus'] : []) {
+      await page.selectOption('[aria-label="Layout"]', layout); await wait(page, 120)
+      await wide(layout)
+      if (isDesktop) {
+        const hidden = await page.evaluate(() => {
+          const parts = ['.stage', '.lane', '.compare', ...(document.querySelector('.is-focus') ? [] : ['.bar', '.coach'])]
+          const view = document.querySelector('.view')
+          return [...parts.filter((part) => { const box = document.querySelector(part)?.getBoundingClientRect(); return !box || box.bottom > innerHeight + 1 || box.height < 60 && part !== '.bar' }), ...(view.scrollHeight > view.clientHeight + 1 ? ['scrolls'] : [])]
+        })
+        check(`${width}x${height} ${layout}: everything needed is on screen`, hidden.length === 0, hidden.join(', '))
+        const clipped = await page.evaluate(() => [...document.querySelectorAll('.deck .key, .bar .btn')].filter((item) => item.getBoundingClientRect().bottom > innerHeight || item.scrollWidth > item.clientWidth + 2).length)
+        check(`${width}x${height} ${layout}: no key is cut off`, clipped === 0, `${clipped}`)
+      }
+    }
+    if (canPickLayout) await page.click('text=Leave focus')
+    for (const name of ['Techniques', 'Challenges', 'Replays', 'Analytics', 'Settings']) { await page.click(`nav >> text=${name}`); await wait(page, 80); await wide(name) }
+    await closeWith(page, `${width}x${height}`)
+  }
+}
+
+const parts = {
+  async practice() {
+    const page = await open()
+    await backdash(page, 5)
+    check('five backdash cancels on P1 count', (await streak(page)) === 5, await text(page, '.score'))
+    check('the keys panel shows back held', (await page.locator('.compare section').first().locator('.key.is-held').count()) === 1)
+    await up(page, 'KeyA', 120)
+    check('letting go at rest ends the chain without a mistake', (await text(page, '.coach h3')).includes('Chain ended'), await text(page, '.coach h3'))
+    await down(page, 'KeyS'); await up(page, 'KeyS')
+    check('down first is explained', (await text(page, '.coach')).includes('starts with A'), await text(page, '.coach'))
+    await backdash(page, 1)
+    await down(page, 'KeyS', 70); await down(page, 'KeyD', 90)
+    check('an overlap is a mistake with its reason', (await text(page, '.coach')).includes('before releasing S'), await text(page, '.coach'))
+    check('the fix keeps back held', (await text(page, '.prompt')) === 'Let go of S and D. Keep A held', await text(page, '.prompt'))
+    check('the wrong key is marked in the history', (await page.locator('.history .is-wrong').count()) >= 1)
+    await up(page, 'KeyS'); await up(page, 'KeyD', 200)
+    const before = await streak(page)
+    await down(page, 'KeyS'); await up(page, 'KeyS', 25); await down(page, 'KeyD'); await up(page, 'KeyD', 120)
+    check('the chain goes on after an overlap while back is held', (await streak(page)) === before + 1, String(await streak(page)))
+    await up(page, 'KeyA', 100)
+
+    await page.keyboard.press('Tab'); await wait(page, 100)
+    check('Tab switches to P2', (await text(page, '.bar .side')).includes('P2'))
+    await backdash(page, 4, { back: 'KeyD', forward: 'KeyA' })
+    check('four mirrored cancels on P2 count', (await streak(page)) === 4, await text(page, '.score'))
+    await up(page, 'KeyD', 100)
+    await page.evaluate(() => { for (let index = 0; index < 30; index++) window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyD', repeat: true, bubbles: true })) })
+    check('key repeat adds no presses', (await page.locator('.compare section').first().locator('.key.is-held').count()) === 0)
+    await down(page, 'KeyD')
+    await page.evaluate(() => window.dispatchEvent(new Event('blur')))
+    await wait(page, 80)
+    check('losing focus lets every key go', (await page.locator('.compare section').first().locator('.key.is-held').count()) === 0)
+    await up(page, 'KeyD')
+
+    await page.keyboard.press('Space'); await wait(page, 100)
+    check('Space stops', (await text(page, '.bar .start')).includes('Start'))
+    await page.keyboard.press('KeyT'); await wait(page, 80)
+    check('T turns timing checks on', (await text(page, '.bar .timing')).includes('on'))
+    await page.selectOption('[aria-label="Technique"]', 'forwardDash')
+    await page.keyboard.press('KeyT')
+    await page.keyboard.press('KeyG'); await wait(page, 80)
+    check('G hides the guide', (await page.locator('.hud .strip').count()) === 0)
+    await page.keyboard.press('KeyG')
+    // A list picked with the mouse must not swallow the next key.
+    await page.click('[aria-label="Mode"]'); await page.keyboard.press('Escape')
+    await page.locator('[aria-label="Technique"]').focus()
+    await page.evaluate(() => document.querySelector('[aria-label="Technique"]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })))
+    await down(page, 'KeyA'); await up(page, 'KeyA'); await down(page, 'KeyA'); await up(page, 'KeyA', 200)
+    check('move keys work right after picking from a list', (await streak(page)) === 1, await text(page, '.hud'))
+    await closeWith(page, 'practice')
+  },
+
+  async replay() {
+    const page = await open()
+    await backdash(page, 2)
+    await down(page, 'KeyS', 60); await down(page, 'KeyD', 60); await up(page, 'KeyS'); await up(page, 'KeyD', 60); await up(page, 'KeyA', 600)
+    const counted = await page.evaluate(() => JSON.stringify([...document.querySelectorAll('.score dd')].map((item) => item.textContent)))
+    await page.keyboard.press('KeyP'); await wait(page, 200)
+    check('P opens the last attempt', (await page.locator('.replay').count()) === 1)
+    check('it starts at 10%', (await page.inputValue('.replay select')) === '0.1')
+    const position = async () => Number(await page.inputValue('.replay .scrub input'))
+    const first = await position(); await wait(page, 1000); const second = await position()
+    check('10% speed really is a tenth', Math.abs(second - first - 100) < 30, `${second - first} ms in one second`)
+    await page.keyboard.press('Space'); await page.keyboard.press('Home'); await wait(page, 60)
+    check('Home goes to the start', (await position()) === 0)
+    await page.keyboard.press('ArrowRight'); await wait(page, 60)
+    const afterOne = await text(page, '.coach h3')
+    check('the right arrow steps one input', afterOne.includes('Input 2 of'), afterOne)
+    await page.keyboard.press('ArrowLeft'); await wait(page, 60)
+    check('the left arrow steps back', (await text(page, '.coach h3')).includes('Input 1 of'), await text(page, '.coach h3'))
+    const frameBefore = await text(page, '.grid .head .is-now')
+    await page.keyboard.press('Shift+ArrowRight'); await wait(page, 60)
+    check('Shift and right arrow steps one frame', Number(await text(page, '.grid .head .is-now')) === Number(frameBefore) + 1)
+    await page.click('button[title="Next mistake"]'); await wait(page, 60)
+    check('next mistake lands on the mistake and explains it', (await text(page, '.coach')).includes('before releasing S'), await text(page, '.coach'))
+    check('both panels are shown side by side', (await page.locator('.compare section').count()) === 2)
+    check('the wrong key is red on my side', (await page.locator('.compare section').first().locator('.key.is-wrong').count()) >= 1)
+    check('the table marks what did not belong', (await page.locator('.align .is-extra, .align .is-order, .align .is-timing').count()) >= 1)
+    await page.click('text=Split view'); await wait(page, 200)
+    check('split view shows two stages', (await page.locator('.stage canvas').count()) === 2)
+    await page.click('text=By time'); await page.click('text=Loop start'); await page.keyboard.press('End'); await page.click('text=Loop end')
+    await page.selectOption('.replay select', '1'); await page.keyboard.press('Home'); await page.keyboard.press('Space'); await wait(page, 1900)
+    check('auto pause stops on the mistake', (await text(page, '.replay .play')).includes('Play'), await text(page, '.replay .play'))
+    const download = page.waitForEvent('download')
+    await page.click('.replay >> text=Export')
+    const saved = await (await download).path()
+    await page.click('.replay >> text=Save')
+    await page.keyboard.press('Escape'); await wait(page, 100)
+    const after = await page.evaluate(() => JSON.stringify([...document.querySelectorAll('.score dd')].map((item) => item.textContent)))
+    check('watching a replay changes no numbers', counted === after, `${counted} ${after}`)
+    await page.click('nav >> text=Replays')
+    check('the replay list has the attempt', (await page.locator('main li').count()) === 1)
+    const chooser = page.waitForEvent('filechooser')
+    await page.click('main >> text=Import')
+    await (await chooser).setFiles(saved)
+    await page.waitForSelector('.replay')
+    check('an exported replay opens again', (await text(page, '.replay h3')).includes('Korean backdash'))
+    await closeWith(page, 'replay')
+  },
+
+  async bindings() {
+    const page = await open()
+    await page.click('nav >> text=Settings')
+    await page.click('[aria-label^="Change Right Punch"]'); await page.keyboard.press('KeyL'); await wait(page, 60)
+    check('a new key is taken', (await text(page, '[aria-label^="Change Right Punch"]')) === 'L')
+    await page.click('[aria-label^="Change Left Punch"]'); await page.keyboard.press('KeyL'); await wait(page, 100)
+    check('a taken key asks first', (await text(page, 'dialog h2')).includes('L is already'), await text(page, 'dialog'))
+    await page.click('dialog button:has-text("Swap")'); await wait(page, 60)
+    check('swap trades the two keys', (await text(page, '[aria-label^="Change Left Punch"]')) === 'L' && (await text(page, '[aria-label^="Change Right Punch"]')) === 'U')
+    await page.click('[aria-label^="Change Left Punch"]'); await page.keyboard.press('KeyU'); await page.click('dialog >> text=Cancel'); await wait(page, 60)
+    check('cancel keeps everything', (await text(page, '[aria-label^="Change Left Punch"]')) === 'L')
+    await page.click('[aria-label="Add a key for Down"]'); await page.keyboard.press('ArrowDown'); await wait(page, 60)
+    await page.click('[aria-label="Add a key for 1+2"]'); await page.keyboard.press('KeyO'); await wait(page, 60)
+    check('an action can have two keys', (await page.locator('[aria-label^="Change Down"]').count()) === 2)
+    await wait(page, 400)
+    await page.reload(); await page.waitForSelector('.practice')
+    await page.selectOption('[aria-label="Technique"]', 'syncDrill'); await wait(page, 100)
+    check('the practice page shows the new key', (await text(page, '.compare')).includes('U'), await text(page, '.compare'))
+    await page.keyboard.down('ArrowDown'); await wait(page, 250); await page.keyboard.down('KeyD'); await page.keyboard.down('KeyU'); await wait(page, 100)
+    check('changed keys work after a restart', (await streak(page)) === 1, await text(page, '.hud'))
+    for (const code of ['KeyU', 'KeyD', 'ArrowDown']) await page.keyboard.up(code)
+    await page.keyboard.press('Space')
+    await page.click('nav >> text=Settings')
+    await page.click('text=Test my keyboard')
+    await page.keyboard.down('KeyA'); await page.keyboard.down('KeyS'); await wait(page, 80)
+    check('the key test sees keys held together', (await text(page, '.tester')).includes('2 held now'), await text(page, '.tester p'))
+    await page.keyboard.up('KeyA'); await page.keyboard.up('KeyS'); await page.click('text=Stop the test')
+    await page.selectOption('.profiles select', 'arrows'); await page.click('nav >> text=Practice'); await wait(page, 100)
+    check('another layout shows its own keys', (await text(page, '.compare')).includes('←'))
+    await page.selectOption('[aria-label="Technique"]', 'backdash')
+    for (let index = 0; index < 2; index++) { await down(page, 'ArrowLeft'); await up(page, 'ArrowLeft') }
+    await wait(page, 150)
+    check('arrow keys play', (await streak(page)) === 1, await text(page, '.hud'))
+    await page.keyboard.press('Space')
+    await page.click('nav >> text=Settings'); await page.click('text=Restore defaults'); await page.click('dialog >> text=Restore defaults'); await wait(page, 60)
+    await page.selectOption('.profiles select', 'mine'); await page.click('text=Restore defaults'); await page.click('dialog >> text=Restore defaults'); await wait(page, 60)
+    check('defaults can be restored', (await text(page, '[aria-label^="Change Right Punch"]')) === 'I')
+    await closeWith(page, 'bindings')
+  },
+
+  async electric() {
+    const page = await open({ width: 1440, height: 900 })
+    await page.selectOption('[aria-label="Technique"]', 'ewgf')
+    await page.click('.bar .timing'); await page.selectOption('[aria-label="Speed"]', '1'); await wait(page, 200)
+    const seen = []
+    for (const gap of [0, 0, 0, 0, 34, 34, 80, 80, -40]) {
+      await down(page, 'KeyD', 30); await up(page, 'KeyD', 30); await down(page, 'KeyS', 30)
+      if (gap < 0) { await page.keyboard.down('KeyI'); await wait(page, -gap); await page.keyboard.down('KeyD') } else { await page.keyboard.down('KeyD'); if (gap) await wait(page, gap); await page.keyboard.down('KeyI') }
+      await wait(page, 80)
+      const title = await text(page, '.coach h3')
+      const lanes = (await page.locator('.coach .lanes figcaption b').count()) ? await text(page, '.coach .lanes figcaption b') : ''
+      seen.push({ gap, title, lanes })
+      for (const code of ['KeyI', 'KeyD', 'KeyS']) await page.keyboard.up(code)
+      await wait(page, 700)
+    }
+    const words = JSON.stringify(seen)
+    check('presses in the same frame are called an electric', seen.slice(0, 4).some((item) => item.title === 'Electric' && item.lanes === 'Same frame'), words)
+    check('every electric really was one frame', seen.every((item) => (item.title === 'Electric') === (item.lanes === 'Same frame') || item.lanes === ''), words)
+    check('a late punch is never an electric', seen.slice(4, 8).every((item) => item.title.includes('late')), words)
+    check('a punch before the diagonal is refused', !seen[8].title.includes('Electric'), words)
+    await page.keyboard.press('Space')
+    await page.selectOption('[aria-label="Technique"]', 'pewgf'); await wait(page, 150)
+    const names = []
+    for (let index = 0; index < 3; index++) {
+      await down(page, 'KeyD', 70); await up(page, 'KeyD', 40); await down(page, 'KeyS', 40); await page.keyboard.down('KeyD'); await page.keyboard.down('KeyI'); await wait(page, 80)
+      names.push(await text(page, '.coach h3'))
+      for (const code of ['KeyI', 'KeyD', 'KeyS']) await page.keyboard.up(code)
+      await wait(page, 600)
+    }
+    check('a slow motion is never a perfect electric', names.every((name) => name !== 'Perfect Electric'), names.join(', '))
+    await page.keyboard.press('Space')
+    await page.selectOption('[aria-label="Technique"]', 'wavedash'); await page.click('.bar .timing'); await wait(page, 100)
+    for (let rep = 0; rep < 3; rep++) { await down(page, 'KeyD'); await up(page, 'KeyD', 35); await down(page, 'KeyS', 35); await down(page, 'KeyD', 60); await up(page, 'KeyS', 40); await up(page, 'KeyD', 40) }
+    check('three waves count', (await streak(page)) >= 2, await text(page, '.hud'))
+    await closeWith(page, 'electric')
+  },
+
+  async modes() {
+    const page = await open()
+    for (const mode of ['learn', 'rhythm', 'precision', 'free', 'follow', 'shadow', 'challenge', 'reaction', 'endurance']) {
+      await page.selectOption('[aria-label="Mode"]', mode); await wait(page, 60)
+      await page.click('.bar .start'); await wait(page, 350)
+      check(`${mode} starts`, (await text(page, '.bar .start')).includes('Stop'))
+      await page.click('.bar .start'); await wait(page, 40)
+    }
+    await page.selectOption('[aria-label="Mode"]', 'challenge'); await wait(page, 60)
+    await backdash(page, 5); await wait(page, 150)
+    check('a challenge can be won', (await text(page, '.status')).includes('Done'), await text(page, '.status'))
+    await up(page, 'KeyA')
+    await page.click('nav >> text=Challenges')
+    check('and stays won', (await page.locator('.won').count()) === 1)
+    await page.locator('text=2. Right order, slowly').locator('xpath=ancestor::li').locator('button').click(); await wait(page, 200)
+    check('a session starts with its first part', (await text(page, '.status')).includes('part 1 of 3'), await text(page, '.status'))
+    await page.click('text=Next part'); await wait(page, 200)
+    check('and moves on', (await text(page, '.status')).includes('part 2 of 3'))
+    await page.click('.bar .start')
+    await page.selectOption('[aria-label="Technique"]', 'dashBlockReact'); await wait(page, 60)
+    await page.click('.bar .start')
+    const didScore = await page.waitForSelector('.score', { timeout: 9000 }).then(() => true, () => false)
+    check('the training partner attacks and scores', didScore)
+    await page.click('.bar .start')
+    await page.selectOption('[aria-label="Technique"]', 'kbd'); await page.selectOption('[aria-label="Mode"]', 'rhythm')
+    await page.click('.panels >> text=Options'); await page.click('.side >> text=Count down before I start'); await page.locator('.side .toggle', { hasText: 'Metronome' }).first().click(); await wait(page, 60)
+    await page.click('.bar .start'); await wait(page, 200)
+    check('the countdown shows', /^[123]$/.test(await text(page, '.prompt')), await text(page, '.prompt'))
+    await wait(page, 1900); await page.click('.bar .start')
+    await closeWith(page, 'modes')
+  },
+
+  async library() {
+    const page = await open({ width: 1440, height: 900 })
+    let count = 0
+    for (const character of ['kazuya', 'reina', 'devilJin', 'jin', 'heihachi', 'generic']) {
+      await page.selectOption('[aria-label="Character"]', character)
+      const ids = await page.locator('[aria-label="Technique"] option').evaluateAll((items) => items.map((item) => item.value))
+      for (const id of ids) { await page.selectOption('[aria-label="Technique"]', id); await wait(page, 16); count++ }
+    }
+    check(`${count} technique and character pairs load`, count > 180 && page.problems.length === 0, page.problems[0])
+    await page.selectOption('[aria-label="Character"]', 'kazuya')
+    await page.click('nav >> text=Techniques')
+    await page.fill('[type=search]', 'df'); await wait(page, 60)
+    check('search finds by notation', (await page.locator('.item').count()) > 3)
+    await page.click('text=Build your own drill')
+    await page.fill('.builder input >> nth=0', 'My test drill'); await page.fill('.builder textarea', 'b x'); await wait(page, 60)
+    check('a broken sequence is explained', (await text(page, '.builder .error')).includes('"x"'))
+    await page.fill('.builder textarea', 'b@4(1-12) n@3(1-9) f@4(1-12)'); await page.click('.builder >> text=Add step'); await wait(page, 60)
+    check('a new step fits between its neighbours', (await page.inputValue('.builder textarea')).startsWith('b@4(1-12) f@'), await page.inputValue('.builder textarea'))
+    await page.click('.builder >> text=Remove step')
+    await page.click('text=Save drill'); await wait(page, 100)
+    await page.fill('[type=search]', ''); await page.click('.detail >> text=Rhythm'); await wait(page, 100)
+    await down(page, 'KeyA'); await up(page, 'KeyA', 30); await down(page, 'KeyD'); await up(page, 'KeyD', 200)
+    check('a custom drill can be played', (await streak(page)) === 1, await text(page, '.hud'))
+    await closeWith(page, 'library')
+  },
+
+  async data() {
+    const page = await open()
+    await backdash(page, 6); await up(page, 'KeyA', 600); await page.keyboard.press('Space'); await wait(page, 1400)
+    await page.click('nav >> text=Analytics'); await wait(page, 200)
+    check('analytics count the real reps', (await text(page, '.tiles')).includes('of 6 attempts'), await text(page, '.tiles'))
+    await page.reload(); await page.waitForSelector('.practice'); await wait(page, 300)
+    await page.click('nav >> text=Analytics'); await wait(page, 200)
+    check('they are still there after a restart', (await text(page, '.tiles')).includes('of 6 attempts'))
+    await page.click('nav >> text=Settings'); await page.click('.tabs >> text=Data')
+    const download = page.waitForEvent('download')
+    await page.click('text=Export everything'); const saved = await (await download).path()
+    await page.click('text=Delete all statistics'); await page.click('dialog >> text=Delete everything'); await wait(page, 200)
+    check('statistics can be deleted', (await text(page, 'main')).includes('0 attempts'))
+    const chooser = page.waitForEvent('filechooser')
+    await page.click('text=Import a backup'); await (await chooser).setFiles(saved); await page.click('dialog >> text=Use its settings'); await wait(page, 200)
+    check('and come back from a backup', (await text(page, 'main')).includes('Imported 6 new attempts'), await text(page, 'main'))
+    await page.click('text=Mechanics and limits'); await wait(page, 60)
+    check('the mechanics page lists its sources', (await page.locator('table a').count()) > 5)
+    await closeWith(page, 'data')
+  },
+
+  async screen() {
+    const page = await open()
+    const isFull = () => page.evaluate(() => document.fullscreenElement !== null)
+    const hasNav = async () => (await page.locator('header.nav').count()) === 1
+    const switchTo = (name) => page.click(`.ends >> text="${name}"`)
+    check('the page opens in a normal window', !(await isFull()) && (await hasNav()))
+    await backdash(page, 3)
+    check('the first move key opens full screen', await isFull())
+    check('and the chain that started it counts', (await streak(page)) === 3, await text(page, '.score'))
+    check('the menu makes room while practising', !(await hasNav()))
+    await up(page, 'KeyA', 100)
+    await page.keyboard.press('Space'); await wait(page, 120)
+    check('stopping brings the menu back and stays full screen', (await hasNav()) && (await isFull()))
+    await page.keyboard.press('KeyF'); await wait(page, 200)
+    check('F leaves full screen', !(await isFull()))
+    await page.click('.bar .start'); await wait(page, 200)
+    check('the Start button opens it again', await isFull())
+    await page.evaluate(() => document.exitFullscreen()); await wait(page, 200)
+    check('leaving full screen keeps practice going, with the menu', (await hasNav()) && (await text(page, '.bar .start')).includes('Stop'))
+    await page.keyboard.press('Space')
+
+    await switchTo('Walls'); await page.click('.panels >> text=Options'); await page.locator('.side .slider', { hasText: 'Length' }).locator('input').fill('6'); await page.click('[aria-label="Close panel"]')
+    await switchTo('Infinite'); await wait(page, 60)
+    await backdash(page, 24)
+    const metres = async () => parseFloat(await text(page, '.score .wide dd'))
+    const far = await metres()
+    check('infinite has no wall', far > 5 && !(await page.locator('.prompt, .popup').allInnerTexts()).join().includes('Wall'), `${far} m`)
+    await up(page, 'KeyA', 100)
+    const counted = await streak(page)
+    await switchTo('Walls'); await wait(page, 80)
+    check('switching in the middle of a run keeps the score', (await streak(page)) === counted && counted > 20, `${counted}`)
+    let didHit = false
+    await down(page, 'KeyA'); await up(page, 'KeyA'); await down(page, 'KeyA', 170)
+    for (let rep = 0; rep < 40 && !didHit; rep++) {
+      await down(page, 'KeyS'); await up(page, 'KeyS', 25); await down(page, 'KeyD'); await up(page, 'KeyD', 130)
+      didHit = (await page.locator('.prompt, .popup').allInnerTexts()).join().includes('Wall')
+    }
+    check('walls stop the run', didHit)
+    await up(page, 'KeyA', 100)
+    await page.keyboard.press('Space'); await page.evaluate(() => document.fullscreenElement && document.exitFullscreen()); await wait(page, 150)
+    await page.click('.panels >> text=Options'); await page.click('.side >> text=Full screen when I start'); await page.click('.bar .start'); await wait(page, 200)
+    check('it can be turned off', !(await isFull()))
+    await closeWith(page, 'screen')
+  },
+
+  desktop: () => checkSizes([[1366, 768], [1366, 650], [1440, 900], [1920, 1080]]),
+  tablet: () => checkSizes([[1024, 768], [820, 1180], [390, 844]]),
+
+  async offline() {
+    const server = await preview({ root, logLevel: 'silent', preview: { port: 4399 } })
+    const url = server.resolvedUrls.local[0]
+    const context = await browser.newContext()
+    const page = await context.newPage()
+    await page.goto(url)
+    await page.evaluate(() => navigator.serviceWorker.ready)
+    await wait(page, 500)
+    await context.setOffline(true)
+    await page.reload()
+    const didOpen = await page.waitForSelector('.practice', { timeout: 9000 }).then(() => true, () => false)
+    check('the installed app opens without a network', didOpen)
+    check('its fonts come along', await page.evaluate(async () => { await document.fonts.ready; return document.fonts.check('600 16px "Saira Condensed"') }))
+    await context.close()
+    await new Promise((done) => server.httpServer.close(done))
+  },
+
+  async speed() {
+    const page = await open()
+    const client = await page.context().newCDPSession(page)
+    await client.send('Emulation.setCPUThrottlingRate', { rate: 3 })
+    await page.keyboard.press('Space')
+    const times = await page.evaluate(() => new Promise((done) => {
+      const list = []
+      let last = performance.now()
+      const step = (now) => { list.push(now - last); last = now; if (list.length < 240) requestAnimationFrame(step); else done(list.slice(20)) }
+      requestAnimationFrame(step)
+    }))
+    const sorted = [...times].sort((a, b) => a - b)
+    const middle = sorted[sorted.length >> 1]
+    console.log(`     frame time at a third of this machine's speed: median ${middle.toFixed(1)} ms, slowest 5% ${sorted[Math.floor(sorted.length * 0.95)].toFixed(1)} ms`)
+    check('frames keep coming on a slower computer', middle < 34, `${middle} ms`)
+    const memory = async () => { await client.send('HeapProfiler.collectGarbage'); return page.evaluate(() => performance.memory.usedJSHeapSize / 1e6) }
+    await client.send('Emulation.setCPUThrottlingRate', { rate: 1 })
+    const before = await memory()
+    for (let round = 0; round < 12; round++) { await backdash(page, 3); await up(page, 'KeyA', 60) }
+    const after = await memory()
+    check('memory stays flat over many reps', after - before < 25, `${before.toFixed(0)} to ${after.toFixed(0)} MB`)
+    await closeWith(page, 'speed')
+  },
+  // The Controller Lab
+
+  async lab() {
+    const page = await openLab({ quality: 'medium' })
+    const player = '.playback'
+    const frame = async () => Number((await text(page, `${player} .count`)).match(/Frame (\d+)/)[1])
+    const pickRate = (name) => page.click(`${player} [role="radio"]:text-is("${name}")`)
+    const goTo = async (goal) => { for (let step = 0; step < 90 && (await frame()) !== goal; step++) await page.click(`${player} [aria-label="${(await frame()) < goal ? 'One frame on' : 'One frame back'}"]`) }
+    check('the lab opens with a picture in 3D', (await colours(page)) > 60, `${await colours(page)} colours`)
+    await pickRate('0.1×')
+    const first = await frame()
+    await wait(page, 900)
+    check('the demonstration runs at a tenth of the speed', (await frame()) - first >= 2 && (await frame()) - first <= 12, `${(await frame()) - first} frames`)
+    await page.click(`${player} [aria-label="Pause"]`)
+    const paused = await frame()
+    await page.click(`${player} [aria-label="One frame on"]`)
+    check('one step is one frame', (await frame()) === paused + 1, `${paused} to ${await frame()}`)
+    await page.click(`${player} [aria-label="One frame back"]`)
+    check('and one frame back', (await frame()) === paused)
+    check('the rows name finger and button', /Ring/.test(await text(page, '.rows')) && /Middle/.test(await text(page, '.rows')) && /Index/.test(await text(page, '.rows')), await text(page, '.rows'))
+
+    const before = await picture(page)
+    const box = await page.locator('.stage canvas').first().boundingBox()
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await page.mouse.down(); await page.mouse.move(box.x + box.width / 2 + 160, box.y + box.height / 2, { steps: 4 }); await page.mouse.up(); await wait(page, 700)
+    check('dragging turns the camera', (await picture(page)) !== before)
+    await page.click('text=Reset camera'); await wait(page, 900)
+    await page.click('.tools >> text=Look')
+    const solid = await picture(page)
+    await page.locator('.drawer input[type="range"]').first().fill('0.4'); await wait(page, 500)
+    check('hands can be made see-through', (await picture(page)) !== solid)
+    await page.click('.drawer [aria-label="Close"]')
+
+    for (const [id, word] of [['ps-dual', /thumb/i], ['xb-standard', /thumb/i], ['stick-viewlix', /lever/i], ['leverless-standard', /finger/i], ['mixbox-wasd', /finger/i]]) {
+      await page.selectOption('.device', id); await wait(page, 700)
+      check(`${id} shows its own hands`, (await colours(page)) > 60)
+      await goTo(14)
+      const said = await text(page, '.caption')
+      check(`${id} explains the movement in its own words`, word.test(said) || word.test(await text(page, '.rows')), said)
+    }
+    await page.selectOption('.device', 'ps-dual'); await wait(page, 300)
+    check('a d-pad never holds left and right together', /cannot hold left and right together/.test(await text(page, '.notes')), await text(page, '.stage'))
+    await page.selectOption('.device', 'keyboard-tkl')
+
+    await page.selectOption('.technique', 'ewgf'); await wait(page, 500)
+    await page.click(`${player} >> text=Stop before the punch`)
+    await pickRate('1×')
+    await page.click(`${player} [aria-label="From the start"]`)
+    if (await page.locator(`${player} [aria-label="Play"]`).count()) await page.click(`${player} [aria-label="Play"]`)
+    await page.waitForSelector(`${player} [aria-label="Play"]`)
+    const stopped = await frame()
+    const sync = await text(page, '.sync')
+    const final = Number(sync.match(/frame (\d+)/i)?.[1])
+    check('it stops right before the final input', stopped === final - 1, `stopped on ${stopped}, final ${final}, ${sync}`)
+    await page.click(`${player} [aria-label="One frame on"]`); await wait(page, 100)
+    check('then both hands arrive on one frame', /is down/.test(await text(page, '.sync')) && !/No direction/.test(await text(page, '.sync')), await text(page, '.sync'))
+    await page.click('.bar [title*="Switch side"]'); await wait(page, 300)
+    check('the other side works the same', /P2/.test(await text(page, '.bar')) && (await colours(page)) > 60)
+    for (const mode of ['Watch', 'Practise', 'Compare', 'Learn', 'Rhythm', 'Controllers', 'Set up']) { await page.click(`.bar nav >> text="${mode}"`); await wait(page, 450) }
+    await closeWith(page, 'lab')
+  },
+
+  async labhands() {
+    const page = await openLab({ quality: 'flat', mode: 'practise' })
+    await wait(page, 200)
+    check('nothing is claimed before the first try', /result of every try/.test(await text(page, '.strip')))
+    await backdash(page, 2)
+    check('two clean cancels count while the hands follow', /2\s*in a row/.test(await text(page, '.strip .score')), await text(page, '.strip .score'))
+    await down(page, 'KeyS', 70); await down(page, 'KeyD', 60)
+    check('an overlap names finger and key', /middle finger/.test(await text(page, '.strip .note')) && /\bS\b/.test(await text(page, '.strip .note')), await text(page, '.strip .note'))
+    await up(page, 'KeyS'); await up(page, 'KeyD', 60); await up(page, 'KeyA', 200)
+    await page.click('text=Compare my hands'); await wait(page, 500)
+    check('my hands are labelled as reconstructed', /Hand motion reconstructed from your recorded inputs/.test(await text(page, '.lab')))
+    check('two pictures stand side by side', (await page.locator('.stage canvas, .compare canvas, .side canvas').count()) >= 2)
+    await page.click('text=Next mistake'); await wait(page, 200)
+    await page.click('text=Show correction'); await wait(page, 300)
+    check('it says what went wrong and what to do', /middle finger/.test(await text(page, '.panel .fix')), await text(page, '.panel'))
+    await page.click('text=Let me repeat it'); await wait(page, 100)
+    const keyOf = { '←': ['KeyA'], '↓': ['KeyS'], '→': ['KeyD'], '↙': ['KeyA', 'KeyS'], '↘': ['KeyD', 'KeyS'] }
+    const states = (await page.locator('.panel .drill li').allInnerTexts()).map((name) => (/Nothing/.test(name) ? [] : name.split(' + ').flatMap((part) => keyOf[part.trim()] ?? [`Key${part.trim()}`])))
+    let held = []
+    for (const state of states) {
+      for (const code of held.filter((item) => !state.includes(item))) await up(page, code, 60)
+      for (const code of state.filter((item) => !held.includes(item))) await down(page, code, 60)
+      held = state
+    }
+    check('repeating it in order is recognised', /That is it/.test(await text(page, '.panel')), await text(page, '.panel'))
+    for (const code of held) await up(page, code, 60)
+    const stored = await page.evaluate(() => new Promise((done) => { const open = indexedDB.open('tekken-execution-lab'); open.onsuccess = () => done(open.result.objectStoreNames.length); open.onerror = () => done(-1) }))
+    check('recordings are kept for later', stored !== -1)
+    await page.click('nav >> text=Replays'); await wait(page, 300)
+    await page.locator('text=See my hands').first().click(); await wait(page, 400)
+    check('a stored attempt opens with both pairs of hands', /reconstructed/.test(await text(page, '.lab')))
+    await page.click('.app > header nav >> text=Practice'); await wait(page, 200)
+    if (await page.locator('text=Exit replay').count()) await page.click('text=Exit replay')
+    await wait(page, 500)
+    await backdash(page, 2)
+    check('the Practice page counts the same with hands beside it', (await streak(page)) === 2, await text(page, '.score'))
+    await up(page, 'KeyA', 60)
+    await closeWith(page, 'labhands')
+  },
+
+  async start() {
+    const looks = async (page) => {
+      const start = {
+        technique: await page.locator('[aria-label="Technique"]').inputValue(), end: await page.locator('.ends [aria-checked="true"], .ends [aria-pressed="true"], .ends .is-on').first().innerText(),
+        hasHands: await page.isVisible('.hands canvas'), hasList: await page.isVisible('.hands .list'),
+      }
+      await page.click('nav >> text=Settings'); await page.click('.tabs >> text=Stage')
+      const quality = await page.locator('[aria-label="Graphics quality"] [aria-checked="true"], [aria-label="Graphics quality"] .is-on, [aria-label="Graphics quality"] [aria-pressed="true"]').first().innerText()
+      await page.click('nav >> text=Practice'); await page.waitForSelector('.stage canvas'); await wait(page, 400)
+      return { ...start, quality }
+    }
+    const wanted = JSON.stringify({ technique: 'kbd', end: 'Infinite', hasHands: true, hasList: true, quality: 'High' })
+    const first = await open(undefined, null)
+    await first.waitForSelector('.hands .list')
+    const seen = JSON.stringify(await looks(first))
+    check('a new player starts with Korean backdash, no walls, high graphics and hands', seen === wanted, seen)
+    check('the stage and the fighters are drawn', (await colours(first)) > 60, String(await colours(first)))
+    await closeWith(first, 'start')
+    const old = await open(undefined, { version: 1, techniqueId: 'wavedash', stageMode: 'walls', side: 'p2', arena: { quality: 'medium' }, lab: { hasPracticeHands: false } })
+    await old.waitForSelector('.hands .list')
+    const moved = JSON.stringify(await looks(old))
+    check('someone who used it before gets the same start once', moved === wanted, moved)
+    check('and keeps the side', (await text(old, '.bar .side')).includes('P2'))
+    await old.click('.ends >> text="Walls"'); await old.click('.corner >> text=Hands'); await wait(old, 400)
+    await old.reload(); await old.waitForSelector('.practice'); await wait(old, 300)
+    const kept = JSON.stringify([await old.isVisible('.hands'), await looks(old)])
+    check('later choices stay', /^\[false,.*"end":"Walls"/.test(kept), kept)
+    await closeWith(old, 'start after an update')
+  },
+
+  async controllers() {
+    const page = await open()
+    await page.waitForSelector('.hands .list')
+    const title = () => text(page, '.hands header')
+    const found = async () => (await page.locator('.found .item').allInnerTexts()).map((item) => item.replace(/\s+/g, ' '))
+    const boxes = await page.evaluate(() => ['.hands .picture', '.hands .list'].map((name) => document.querySelector(name).getBoundingClientRect()).map(({ left, right }) => [left, right]))
+    check('the list stands to the right of the hands', boxes[1][0] >= boxes[0][1] - 1 && boxes[1][1] > boxes[0][1])
+    check('without a controller only the keyboard is detected', JSON.stringify(await found()) === '["Keyboard In use"]' && /Plug in a controller/.test(await text(page, '.found')), JSON.stringify(await found()))
+    check('every kind of controller can be chosen', (await page.locator('.list .rest .item').count()) >= 25)
+    await page.click('.list >> text=Korean lever, round gate'); await wait(page, 200)
+    check('a controller that is not there is only shown, and says so', /Korean lever/.test(await title()) && /Not connected/.test(await title()), await title())
+    check('and the method is one it can do, as the hands show', (await page.locator('[aria-label="Method"]').inputValue()) === 'trad')
+    await releaseBackdash(page, 2)
+    check('the keyboard still plays meanwhile', (await streak(page)) === 2, await text(page, '.score'))
+    await up(page, 'KeyA', 120)
+    await page.keyboard.press('Space'); await wait(page, 100)
+
+    await plug(page, { id: 'Xbox 360 Controller (XInput STANDARD GAMEPAD)', mapping: 'standard', axes: [0, 0, 0, 0], buttons: 17 }); await wait(page, 300)
+    check('a controller is detected as soon as it is there', (await found())[0] === 'Xbox 360 Controller In use' && (await found())[1] === 'Keyboard Ready', JSON.stringify(await found()))
+    check('and the hands move onto it', /Xbox-style pad/.test(await title()) && /Connected: Xbox 360 Controller/.test(await title()), await title())
+    check('the method changes to one a d-pad can do', (await page.locator('[aria-label="Method"]').inputValue()) === 'trad')
+    const [DOWN, LEFT] = [13, 14]
+    const tap = async (button, on, ms) => { await setPad(page, button, on); await wait(page, ms) }
+    await tap(LEFT, 1, 50); await tap(LEFT, 0, 50); await tap(LEFT, 1, 180)
+    for (let rep = 0; rep < 3; rep++) { await tap(DOWN, 1, 45); await tap(DOWN, 0, 45); await tap(LEFT, 0, 45); await tap(LEFT, 1, 180) }
+    check('the backdash counts on the controller', (await streak(page)) === 3, await text(page, '.score'))
+    await tap(LEFT, 0, 150)
+    await page.keyboard.press('Space'); await wait(page, 150)
+    await page.locator('.list .rest .item', { hasText: 'PlayStation-style pad' }).first().click(); await wait(page, 200)
+    check('the connected controller can be shown as another one', /PlayStation-style pad/.test(await title()) && /Connected: Xbox 360/.test(await title()), await title())
+    await page.locator('.found .item', { hasText: 'Keyboard' }).click(); await wait(page, 200)
+    check('one click goes back to the keyboard', /Your keyboard/.test(await title()) && (await page.locator('[aria-label="Method"]').inputValue()) === 'socd', await title())
+    await page.locator('.found .item', { hasText: 'Xbox' }).click(); await wait(page, 200)
+    check('and one click to the controller', /Connected: Xbox 360/.test(await title()), await title())
+    await page.evaluate(() => { const pad = window.pads[0]; window.pads = [null]; const event = new Event('gamepaddisconnected'); event.gamepad = pad; window.dispatchEvent(event) }); await wait(page, 200)
+    check('a controller that is gone is no longer claimed', JSON.stringify(await found()) === '["Keyboard In use"]' && /Your keyboard/.test(await title()), `${JSON.stringify(await found())} ${await title()}`)
+    await page.click('.list >> text=Laptop keyboard'); await wait(page, 150)
+    check('another keyboard is simply yours', /Laptop keyboard/.test(await title()) && /Your keyboard/.test(await title()), await title())
+    await page.click('[aria-label="Hide the controller list"]'); await wait(page, 100)
+    check('the list can be hidden', !(await page.isVisible('.hands .list')))
+    await page.click('.hands >> text=Controllers'); await wait(page, 100)
+    check('and comes back', await page.isVisible('.hands .list'))
+
+    await page.click('.hands >> text=Controller Lab'); await page.waitForSelector('.lab .list')
+    await page.click('.lab .list >> text=Leverless controller'); await wait(page, 200)
+    check('the same list works in the Controller Lab', (await page.locator('.lab [aria-label="Controller"]').inputValue()) === 'leverless-standard')
+    await closeWith(page, 'controllers')
+  },
+
+  // The Korean backdash with one thumb: nothing on the page may tell the player to keep back held.
+  async thumb() {
+    const page = await open()
+    await page.waitForSelector('.hands .list')
+    const dualsense = { id: 'DualSense Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)', mapping: 'standard', axes: [0, 0, 0, 0], buttons: 17 }
+    const HELD = /never moves|keep .* held|stays down the whole/i
+    const method = () => page.locator('[aria-label="Method"]').inputValue()
+    // Everything that can be read, without the names in the lists of methods.
+    const visible = (selector = '.practice') => page.locator(selector).evaluate((node) => { const lists = [...node.querySelectorAll('select, [role="radiogroup"], .segments')]; return lists.reduce((all, item) => all.replace(item.innerText, ''), node.innerText) })
+    await page.locator('.list .rest .item', { hasText: 'PlayStation-style pad' }).first().click(); await wait(page, 200)
+    check('a pad from the list brings its own method, before it is detected', (await method()) === 'trad' && !HELD.test(await visible()), `${await method()} ${(await visible()).match(HELD)}`)
+    check('and asks for a press on it', /Press any button on it/.test(await text(page, '.hands header')), await text(page, '.hands header'))
+    await plug(page, dualsense); await wait(page, 300)
+    check('the news says which method is used', /The method is now|connected/.test(await page.locator('.toast').innerText()), await page.locator('.toast').innerText())
+    check('the coach tells to let go of back', /Let go of back once in every round/.test(await text(page, '.coach')), await text(page, '.coach'))
+    check('the strip shows a corner and the moment without a press', /↙ ← let go ←/.test((await text(page, '.strip')).replace(/\s+/g, ' ')), await text(page, '.strip'))
+    check('the keyboard method cannot be picked on a d-pad', await page.locator('[aria-label="Method"] option[value="socd"]').evaluate((item) => item.disabled))
+    // The keys and the strip follow the drawn thumb through the whole round.
+    const seen = new Set()
+    for (let look = 0; look < 70 && seen.size < 3; look++) {
+      seen.add(await page.evaluate(() => { const [, right] = document.querySelectorAll('.compare section'); const step = document.querySelector('.strip .is-current'); return step && right.innerText.trim().endsWith(step.innerText.trim()) ? step.innerText.trim() : 'other' })); seen.delete('other'); await wait(page, 50)
+    }
+    check('words and thumb show the same moment', ['↙', '←', 'let go'].every((item) => seen.has(item)), [...seen].join())
+
+    await wait(page, 900)
+    const [DOWN, LEFT, RIGHT] = [13, 14, 15]
+    const set = async (on, ms) => { for (const index of [DOWN, LEFT, RIGHT]) await setPad(page, index, on.includes(index) ? 1 : 0); await wait(page, ms) }
+    const said = []
+    const say = async () => said.push(await visible())
+    await set([LEFT], 60); await say(); await set([], 60); await say(); await set([LEFT], 1100); await say()
+    for (let rep = 0; rep < 3; rep++) { await set([LEFT, DOWN], 60); await say(); await set([LEFT], 60); await say(); await set([], 60); await say(); await set([LEFT], 200); await say() }
+    check('three rounds of the roll count', (await streak(page)) === 3, await text(page, '.score'))
+    check('no text ever asks to keep back held', !said.some((all) => HELD.test(all)), said.map((all) => all.match(HELD)?.[0]).filter(Boolean).join())
+    check('the prompt rolls to the corner', /Roll to ↙/.test(said.join(' ')), await text(page, '.prompt'))
+    // One round without letting go, then on in the rhythm.
+    await set([LEFT, DOWN], 60); await set([LEFT], 120); await set([LEFT, DOWN], 60)
+    check('a missing release is named', /without letting go/.test(await text(page, '.coach')), await text(page, '.coach'))
+    await set([LEFT], 60); await set([], 60); await set([LEFT], 200)
+    for (let rep = 0; rep < 2; rep++) { await set([LEFT, DOWN], 60); await set([LEFT], 60); await set([], 60); await set([LEFT], 200) }
+    check('the next good rounds count again, without a new start', (await streak(page)) === 2, await text(page, '.score'))
+    await set([], 300)
+
+    // The same on the left stick, with the path a thumb really takes.
+    await page.keyboard.press('Space'); await wait(page, 150)
+    const push = async (x, y, ms) => { await page.evaluate(([x, y]) => { window.pads[0].axes[0] = x; window.pads[0].axes[1] = y; window.pads[0].timestamp = performance.now() }, [x, y]); await wait(page, ms) }
+    await push(-1, 0, 60); await push(0, 0, 60); await push(-0.98, 0.1, 200)
+    const before = (await streak(page)) ?? 0
+    for (let rep = 0; rep < 3; rep++) { await push(-0.9, 0.4, 16); await push(-0.72, 0.7, 60); await push(-0.9, 0.3, 16); await push(-1, 0.04, 60); await push(-0.3, 0, 12); await push(0.02, 0, 60); await push(-1, 0, 200) }
+    check('the left stick plays it too', (await streak(page)) - before === 3, await text(page, '.score'))
+    await push(0, 0, 100)
+
+    await page.click('.bar >> text=Steps'); await wait(page, 150)
+    const steps = await text(page, '.steps')
+    check('the steps speak to a thumb', /Roll to ↙/.test(steps) && /Let go of ←/.test(steps) && !HELD.test(steps), steps.slice(0, 300))
+    await page.click('nav >> text=Techniques'); await wait(page, 150)
+    check('the technique page opens on the same method', /Roll to ↙/.test(await visible('.detail')) && !HELD.test(await visible('.detail')), (await visible('.detail')).match(HELD)?.[0] ?? (await visible('.detail')).slice(0, 400))
+    // The Controller Lab opens on the pad in use, with the same method on every tab.
+    await page.click('.app > header nav >> text=Controller Lab'); await page.waitForSelector('.lab .list'); await wait(page, 300)
+    for (const tab of ['Watch', 'Practise', 'Learn']) {
+      await page.click(`.lab .bar nav >> text="${tab}"`); await wait(page, 300)
+      check(`${tab} shows the pad and its method`, (await page.locator('.lab [aria-label="Controller"]').inputValue()) === 'ps-dual' && (await method()) === 'trad' && !HELD.test(await visible('.lab')), (await visible('.lab')).match(HELD)?.[0] ?? await method())
+    }
+    await closeWith(page, 'thumb')
+  },
+
+  async fighter() {
+    const page = await open(undefined, { version: 2, arena: { quality: 'medium' }, lab: { hasPracticeHands: false }, mode: 'free', hasAutoFullscreen: false })
+    await wait(page, 1500)
+    const words = await page.locator('.compare section').first().locator('.key .word').allInnerTexts()
+    check('the attack keys say which hand or leg they move', ['Left punch', 'Right punch', 'Left kick', 'Right kick'].every((name) => words.includes(name)), words.join())
+    // The blue of the left side and the red of the right side, counted while each attack is out.
+    const paint = () => page.evaluate(() => {
+      const canvas = document.querySelector('.stage canvas')
+      const { width, height } = canvas
+      const copy = Object.assign(document.createElement('canvas'), { width, height }).getContext('2d', { willReadFrequently: true })
+      copy.drawImage(canvas, 0, 0)
+      const { data } = copy.getImageData(0, 0, width, height)
+      const seen = { blue: 0, red: 0 }
+      for (let at = 0; at < data.length; at += 16) {
+        const [r, g, b] = [data[at], data[at + 1], data[at + 2]]
+        if (b > 225 && r < 90 && g > 120 && g < 190) seen.blue++
+        if (r > 235 && g > 55 && g < 100 && b > 40 && b < 85) seen.red++
+      }
+      return seen
+    })
+    const peak = async (code) => {
+      await page.keyboard.down(code)
+      const best = { blue: 0, red: 0 }
+      for (let at = 0; at < 12; at++) { const seen = await paint(); best.blue = Math.max(best.blue, seen.blue); best.red = Math.max(best.red, seen.red); await wait(page, 25) }
+      await page.keyboard.up(code); await wait(page, 700)
+      return best
+    }
+    const [one, two, three, four] = [await peak('KeyU'), await peak('KeyI'), await peak('KeyJ'), await peak('KeyK')]
+    const detail = JSON.stringify([one, two, three, four])
+    check('1 and 3 light up in the colour of the left side', one.blue > two.blue && three.blue > four.blue, detail)
+    check('2 and 4 light up in the colour of the right side', two.red > one.red && four.red > three.red, detail)
+    await page.click('nav >> text=Settings'); await page.click('.tabs >> text=Stage')
+    check('the names on the stage can be turned off', await page.isVisible('text=Name every attack'))
+    await closeWith(page, 'fighter')
+  },
+
+  async labkeep() {
+    const page = await openLab({ quality: 'flat', mode: 'practise' })
+    await page.click('.app > header nav >> text=Practice'); await page.click('nav >> text=Controller Lab'); await wait(page, 200)
+    // Two clean cancels, then an overlap of S and D.
+    await backdash(page, 2)
+    await down(page, 'KeyS', 70); await down(page, 'KeyD', 60); await up(page, 'KeyS'); await up(page, 'KeyD', 60)
+    // The window loses focus while A is down, and the key comes up somewhere else.
+    await page.evaluate(() => window.dispatchEvent(new Event('blur'))); await wait(page, 100)
+    await page.keyboard.up('KeyA'); await page.evaluate(() => window.dispatchEvent(new Event('focus'))); await wait(page, 100)
+    if (/Stop/.test(await text(page, '.strip'))) await page.click('.strip >> text=Stop')
+    await page.click('.strip >> text=Start'); await wait(page, 100)
+    await backdash(page, 2)
+    check('no key hangs after losing focus', /2\s*in a row/.test(await text(page, '.strip .score')), await text(page, '.strip .score'))
+    await up(page, 'KeyA', 60); await page.click('.strip >> text=Stop'); await wait(page, 100)
+
+    await page.click('nav >> text=Analytics'); await wait(page, 300)
+    const counted = await text(page, '.view')
+    await page.click('nav >> text=Settings'); await page.click('[aria-label^="Change Down"]'); await page.keyboard.press('KeyX'); await wait(page, 100)
+    await page.click('nav >> text=Controller Lab'); await page.click('.bar nav >> text="Watch"'); await wait(page, 300)
+    check('the demonstration follows a changed key', /X/.test(await text(page, '.rows')) && !/\bS\b/.test(await text(page, '.rows')), await text(page, '.rows'))
+    await page.click('nav >> text=Replays'); await wait(page, 200)
+    await page.locator('text=See my hands').last().click(); await wait(page, 400)
+    await page.click('text=Next mistake'); await wait(page, 200)
+    check('an older recording keeps the keys it was played with', /\bS\b/.test(await text(page, '.panel')) && !/\bX\b/.test(await text(page, '.panel')), await text(page, '.panel'))
+    await page.click('text=Loop mistake and correction'); await wait(page, 1500)
+    await page.click('nav >> text=Analytics'); await wait(page, 300)
+    check('looking at a replay changes no statistics', (await text(page, '.view')) === counted)
+    await closeWith(page, 'labkeep')
+  },
+
+  async labpad() {
+    const page = await openLab({ quality: 'flat' })
+    await plug(page, { id: 'Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)', mapping: 'standard', axes: [0, 0, 0, 0], buttons: 17 })
+    await wait(page, 200)
+    check('a new controller is announced by name', /Wireless Controller connected/.test(await page.locator('.toast').innerText()), await page.locator('.app').innerText().then((all) => all.slice(-80)))
+    await page.click('.app > header nav >> text=Practice')
+    await page.selectOption('[aria-label="Technique"]', 'forwardDash'); await wait(page, 100)
+    const push = async (index, ms = 60) => { await setPad(page, index, 1); await wait(page, ms); await setPad(page, index, 0); await wait(page, ms) }
+    await push(15); await push(15, 80); await wait(page, 150)
+    check('its d-pad plays like keys', (await streak(page)) === 1, await text(page, '.hud'))
+    check('no full screen is forced by a controller', await page.evaluate(() => document.fullscreenElement === null))
+    await setPad(page, 14, 1); await wait(page, 80)
+    await page.evaluate(() => { window.pads = [null]; const event = new Event('gamepaddisconnected'); event.gamepad = { index: 0 }; window.dispatchEvent(event) }); await wait(page, 200)
+    check('pulling the plug lets everything go', (await page.locator('.compare section').first().locator('.key.is-held').count()) === 0)
+    await plug(page, { id: 'Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)', mapping: 'standard', axes: [0, 0, 0, 0], buttons: 17 }); await wait(page, 150)
+    if (await page.locator('.bar .start:has-text("Stop")').count()) await page.click('.bar .start')
+    await push(15); await push(15, 80); await wait(page, 150)
+    check('it plays again after plugging back in, without a reload', (await streak(page)) >= 1, await text(page, '.hud'))
+    await page.evaluate(() => { window.pads = [null]; const event = new Event('gamepaddisconnected'); event.gamepad = { index: 0 }; window.dispatchEvent(event) })
+
+    // An unknown box has to be shown once.
+    await page.click('nav >> text=Controller Lab'); await wait(page, 200)
+    await page.click('.bar nav >> text="Set up"'); await page.click('.setup [role="radio"]:has-text("My real controller")')
+    await plug(page, { id: 'Some Box (Vendor: 0c12 Product: 0ef8)', mapping: '', axes: [0, 0, 0, 0, 0, 0, 0, 0, 0, 3.28], buttons: 14 }); await wait(page, 200)
+    check('an unknown controller asks for the setup', /needs the setup/.test(await text(page, '.monitor')), await text(page, '.monitor'))
+    const next = () => page.click('.foot >> text=Next')
+    await next(); await page.selectOption('[aria-label="Type of controller"]', 'leverless-standard'); await next()
+    await page.click('text=Show them one by one'); await wait(page, 120)
+    for (const index of [0, 3, 1, 2, 5, 7]) await push(index, 110)
+    await next(); await page.click('text=Show them one by one'); await wait(page, 120)
+    for (const name of await page.$$eval('.map b', (list) => list.map((item) => item.textContent))) {
+      await page.evaluate((value) => (window.pads[0].axes[9] = value), { Up: -1, Right: -0.428571, Down: 0.142857, Left: 0.714286 }[name]); await wait(page, 110)
+      await page.evaluate(() => (window.pads[0].axes[9] = 3.28)); await wait(page, 110)
+    }
+    await next()
+    await setPad(page, 0, 1); await setPad(page, 3, 1); await page.evaluate(() => (window.pads[0].axes[9] = -0.142857)); await wait(page, 150)
+    check('two buttons and a diagonal arrive together', /4 buttons arrived together/.test(await text(page, '.wizard')), await text(page, '.wizard'))
+    await setPad(page, 0, 0); await setPad(page, 3, 0); await page.evaluate(() => (window.pads[0].axes[9] = 3.28))
+    await next(); await wait(page, 900)
+    check('a quiet controller is called quiet', /Nothing is stuck/.test(await text(page, '.wizard')))
+    await next(); await next(); await page.fill('.wizard .name input', 'Desk box'); await page.click('text=Save controller'); await wait(page, 100)
+    check('it is ready after saving', /Desk box is ready/.test(await text(page, '.wizard')) && /Connected and ready/.test(await text(page, '.monitor')), await text(page, '.monitor'))
+    await page.click('text=Practise with it'); await wait(page, 200)
+    await page.evaluate(() => (window.pads[0].axes[9] = 0.714286)); await wait(page, 250)
+    check('the lab practises on it at once', /Playing on Desk box/.test(await text(page, '.lab')) && /Stop/.test(await text(page, '.strip')), await text(page, '.strip'))
+    await page.evaluate(() => (window.pads[0].axes[9] = 3.28))
+    await closeWith(page, 'labpad')
+  },
+
+  async labown() {
+    const page = await openLab({ quality: 'flat', mode: 'setup' })
+    // The placement tutorial answers the real keys.
+    check('the tutorial starts with the left ring finger', /Left ring finger on A/.test(await text(page, '.guide')), await text(page, '.guide'))
+    await down(page, 'KeyD', 80)
+    check('another key is named', /That was D/.test(await text(page, '.guide')), await text(page, '.guide'))
+    await up(page, 'KeyD', 60); await down(page, 'KeyA', 60); await up(page, 'KeyA', 500)
+    check('the right key leads on', /Left middle finger on S/.test(await text(page, '.guide')), await text(page, '.guide'))
+    // Another finger for one key
+    await page.click('.plan li button:has-text("S")'); await page.click('.fingers [aria-label="left index finger"]'); await wait(page, 100)
+    check('a finger that has two jobs at once is reported', /Left index/.test(await text(page, '.plan')), await text(page, '.plan'))
+    await page.click('text=Back to the usual fingers')
+    await page.click('.setup [role="radio"]:has-text("Controller designer")'); await wait(page, 250)
+    await page.selectOption('[aria-label="Layout"] >> nth=-1', 'new/fightpad'); await wait(page, 150)
+    const parts = await page.locator('.part').count()
+    await page.click('text=+ Button'); await wait(page, 60)
+    check('a part can be added', (await page.locator('.part').count()) === parts + 1)
+    await page.keyboard.press('Delete'); await page.keyboard.press('Control+z'); await wait(page, 60)
+    check('removing it can be undone', (await page.locator('.part').count()) === parts + 1)
+    await page.keyboard.press('Control+z'); await wait(page, 60)
+    const spot = page.locator('.part').nth(2)
+    const from = await spot.boundingBox()
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2); await page.mouse.down(); await page.mouse.move(from.x + 90, from.y - 60, { steps: 4 }); await page.mouse.up(); await wait(page, 60)
+    const place = await page.locator('.part').nth(2).getAttribute('transform')
+    await page.fill('.designer .line input', 'My pad'); await page.click('.designer footer >> text=Save'); await wait(page, 500)
+    const [download] = await Promise.all([page.waitForEvent('download'), page.click('.designer footer >> text=Export')])
+    const saved = JSON.parse((await import('node:fs')).readFileSync(await download.path(), 'utf8'))
+    check('the layout is written to a file', saved.layout.name === 'My pad' && saved.layout.parts.length === parts, JSON.stringify(saved).slice(0, 120))
+    await page.reload(); await page.waitForSelector('.practice'); await page.click('nav >> text=Controller Lab'); await page.waitForSelector('.lab'); await wait(page, 200)
+    check('it is still chosen after a reload', (await page.locator('.device option:checked').innerText()) === 'My pad')
+    await page.click('.setup [role="radio"]:has-text("Controller designer")'); await wait(page, 150)
+    check('and every part is where it was', (await page.locator('.part').nth(2).getAttribute('transform')) === place)
+    await page.click('.bar nav >> text="Watch"'); await wait(page, 300)
+    check('the hands play on it', /thumb/i.test(await text(page, '.rows')), await text(page, '.rows'))
+    await closeWith(page, 'labown')
+  },
+
+  async labsizes() {
+    for (const [width, height] of [[1366, 768], [1366, 650], [1920, 1080], [1024, 768], [390, 844]]) {
+      const page = await openLab({ quality: 'flat' }, { width, height })
+      for (const mode of ['Watch', 'Practise', 'Compare', 'Learn', 'Rhythm', 'Controllers', 'Set up']) {
+        await page.click(`.bar nav >> text="${mode}"`); await wait(page, 160)
+        const over = await page.evaluate(() => Math.max(document.documentElement.scrollWidth - innerWidth, ...[...document.querySelectorAll('.view, .lab')].map((item) => item.scrollWidth - item.clientWidth)))
+        check(`${width}x${height} ${mode}: nothing sticks out sideways`, over <= 1, `${over}px`)
+        if (width < 1280) continue
+        const low = await page.evaluate(() => { const view = document.querySelector('.view'); return view.scrollHeight - view.clientHeight })
+        check(`${width}x${height} ${mode}: fits without scrolling`, low <= 1, `${low}px`)
+      }
+      await closeWith(page, `${width}x${height} lab`)
+    }
+  },
+
+  async labspeed() {
+    const page = await openLab({ quality: 'low' })
+    const client = await page.context().newCDPSession(page)
+    const memory = async () => { await client.send('HeapProfiler.collectGarbage'); return page.evaluate(() => performance.memory.usedJSHeapSize / 1e6) }
+    const round = async () => {
+      for (const id of ['ps-dual', 'stick-viewlix', 'leverless-standard', 'keyboard-tkl']) { await page.selectOption('.device', id); await wait(page, 130) }
+      for (const mode of ['Controllers', 'Practise', 'Watch']) { await page.click(`.bar nav >> text="${mode}"`); await wait(page, 160) }
+      await page.click('.app > header nav >> text=Settings'); await wait(page, 60); await page.click('nav >> text=Controller Lab'); await wait(page, 160)
+    }
+    await round()
+    const before = await memory()
+    for (let index = 0; index < 7; index++) await round()
+    const after = await memory()
+    check('memory stays flat while controllers and pages change', after - before < 30, `${before.toFixed(0)} to ${after.toFixed(0)} MB`)
+    check('the picture is still there', (await colours(page)) > 40)
+    // Heavy drawing must not make a key late: the time comes from the key itself.
+    await page.click('.bar nav >> text="Practise"'); await wait(page, 300)
+    await backdash(page, 6)
+    check('six cancels count while everything is drawn in 3D', /6\s*in a row/.test(await text(page, '.strip .score')), await text(page, '.strip .score'))
+    await up(page, 'KeyA', 60)
+    await closeWith(page, 'labspeed')
+  },
+}
+
+const wanted = process.argv.slice(2)
+for (const [name, run] of Object.entries(parts)) {
+  if (wanted.length && !wanted.includes(name)) continue
+  try {
+    await run()
+  } catch (error) {
+    check(`${name} ran to the end`, false, String(error.stack).split('\n').filter((line) => !line.includes('node_modules')).slice(0, 5).join(' '))
+  }
+}
+await browser.close()
+console.log(failures ? `${failures} failed` : 'All browser checks passed')
+process.exit(failures ? 1 : 0)
