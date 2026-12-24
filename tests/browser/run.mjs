@@ -1,26 +1,20 @@
 // Drives the built app with real key presses.
-// Usage: npm run build && npm run build:single && npm run test:browser [part ...]
+// Usage: npm run build:single && npm run test:browser:single [part ...]
+//        npm run build && npm run test:browser:nuxt [part ...]
+// APP_URL tests an address that is already running, such as `nuxt dev`. Give the address of the Practice page.
 // Parts: practice replay bindings electric modes library data screen desktop tablet offline speed lab labhands labkeep labpad labown labsizes labspeed start controllers thumb fighter
-import { existsSync } from 'node:fs'
-import { createRequire } from 'node:module'
-import { dirname, resolve } from 'node:path'
-import { fileURLToPath, pathToFileURL } from 'node:url'
-import { preview } from 'vite'
+import { launch, openTarget } from './target.mjs'
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
-const require = createRequire(process.env.PLAYWRIGHT_HOME ? `${process.env.PLAYWRIGHT_HOME}/` : import.meta.url)
-const { chromium } = require('playwright')
-const file = resolve(root, 'dist-single/index.html')
-if (!existsSync(file)) throw new Error('Run "npm run build:single" first')
-const address = process.env.APP_URL ?? pathToFileURL(file).href
+const isNuxt = process.argv.includes('--nuxt')
+const target = await openTarget(isNuxt ? 'nuxt' : 'single')
+const { address } = target
 
 let failures = 0
 const check = (name, isOk, detail = '') => {
   if (!isOk) failures++
   console.log(`${isOk ? 'ok  ' : 'FAIL'} ${name}${isOk || detail === '' ? '' : `: ${detail}`}`)
 }
-// Software drawing, so the 3D parts also run on machines without a graphics card.
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+const browser = await launch()
 const DRIVER_NOTES = /GPU stall|GL Driver Message|software WebGL/
 /** The normal start, only with the quick drawing, because these tests run without a graphics card. */
 const QUICK = { version: 2, arena: { quality: 'low' }, lab: { graphics: { quality: 'flat' } } }
@@ -45,6 +39,17 @@ const openLab = async ({ quality = 'flat', mode = 'watch' } = {}, size) => {
   await page.waitForSelector('.lab canvas')
   await page.waitForTimeout(quality === 'flat' ? 250 : 1500)
   return page
+}
+/** Reloads and goes back to Practice. The served app stays on the page it was on, the single file always starts there. */
+const reopen = async (page) => {
+  const path = new URL(page.url()).pathname
+  await page.reload()
+  if (isNuxt && path !== '/practice') {
+    await page.waitForSelector('header.nav select')
+    check('a reload stays on the same page', new URL(page.url()).pathname === path, page.url())
+    await page.click('.app > header nav >> text=Practice')
+  }
+  await page.waitForSelector('.practice')
 }
 const canvasData = (page, how) => page.evaluate((how) => {
   const canvas = document.querySelector('.stage canvas, .lab canvas')
@@ -208,7 +213,7 @@ const parts = {
     await page.keyboard.press('Escape'); await wait(page, 100)
     const after = await page.evaluate(() => JSON.stringify([...document.querySelectorAll('.score dd')].map((item) => item.textContent)))
     check('watching a replay changes no numbers', counted === after, `${counted} ${after}`)
-    await page.click('nav >> text=Replays')
+    await page.click('nav >> text=Replays'); await page.waitForSelector('main li')
     check('the replay list has the attempt', (await page.locator('main li').count()) === 1)
     const chooser = page.waitForEvent('filechooser')
     await page.click('main >> text=Import')
@@ -233,7 +238,7 @@ const parts = {
     await page.click('[aria-label="Add a key for 1+2"]'); await page.keyboard.press('KeyO'); await wait(page, 60)
     check('an action can have two keys', (await page.locator('[aria-label^="Change Down"]').count()) === 2)
     await wait(page, 400)
-    await page.reload(); await page.waitForSelector('.practice')
+    await reopen(page)
     await page.selectOption('[aria-label="Technique"]', 'syncDrill'); await wait(page, 100)
     check('the practice page shows the new key', (await text(page, '.compare')).includes('U'), await text(page, '.compare'))
     await page.keyboard.down('ArrowDown'); await wait(page, 250); await page.keyboard.down('KeyD'); await page.keyboard.down('KeyU'); await wait(page, 100)
@@ -263,7 +268,8 @@ const parts = {
     await page.selectOption('[aria-label="Technique"]', 'ewgf')
     await page.click('.bar .timing'); await page.selectOption('[aria-label="Speed"]', '1'); await wait(page, 200)
     const seen = []
-    for (const gap of [0, 0, 0, 0, 34, 34, 80, 80, -40]) {
+    // Two simulated presses arrive 2 to 20 ms apart, so it takes a few tries until a pair falls into one frame.
+    for (const gap of [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 34, 34, 80, 80, -40]) {
       await down(page, 'KeyD', 30); await up(page, 'KeyD', 30); await down(page, 'KeyS', 30)
       if (gap < 0) { await page.keyboard.down('KeyI'); await wait(page, -gap); await page.keyboard.down('KeyD') } else { await page.keyboard.down('KeyD'); if (gap) await wait(page, gap); await page.keyboard.down('KeyI') }
       await wait(page, 80)
@@ -274,10 +280,10 @@ const parts = {
       await wait(page, 700)
     }
     const words = JSON.stringify(seen)
-    check('presses in the same frame are called an electric', seen.slice(0, 4).some((item) => item.title === 'Electric' && item.lanes === 'Same frame'), words)
+    check('presses in the same frame are called an electric', seen.slice(0, 10).some((item) => item.title === 'Electric' && item.lanes === 'Same frame'), words)
     check('every electric really was one frame', seen.every((item) => (item.title === 'Electric') === (item.lanes === 'Same frame') || item.lanes === ''), words)
-    check('a late punch is never an electric', seen.slice(4, 8).every((item) => item.title.includes('late')), words)
-    check('a punch before the diagonal is refused', !seen[8].title.includes('Electric'), words)
+    check('a late punch is never an electric', seen.slice(10, 14).every((item) => item.title.includes('late')), words)
+    check('a punch before the diagonal is refused', !seen[14].title.includes('Electric'), words)
     await page.keyboard.press('Space')
     await page.selectOption('[aria-label="Technique"]', 'pewgf'); await wait(page, 150)
     const names = []
@@ -307,7 +313,7 @@ const parts = {
     await backdash(page, 5); await wait(page, 150)
     check('a challenge can be won', (await text(page, '.status')).includes('Done'), await text(page, '.status'))
     await up(page, 'KeyA')
-    await page.click('nav >> text=Challenges')
+    await page.click('nav >> text=Challenges'); await page.waitForSelector('.won')
     check('and stays won', (await page.locator('.won').count()) === 1)
     await page.locator('text=2. Right order, slowly').locator('xpath=ancestor::li').locator('button').click(); await wait(page, 200)
     check('a session starts with its first part', (await text(page, '.status')).includes('part 1 of 3'), await text(page, '.status'))
@@ -358,7 +364,7 @@ const parts = {
     await backdash(page, 6); await up(page, 'KeyA', 600); await page.keyboard.press('Space'); await wait(page, 1400)
     await page.click('nav >> text=Analytics'); await wait(page, 200)
     check('analytics count the real reps', (await text(page, '.tiles')).includes('of 6 attempts'), await text(page, '.tiles'))
-    await page.reload(); await page.waitForSelector('.practice'); await wait(page, 300)
+    await reopen(page); await wait(page, 300)
     await page.click('nav >> text=Analytics'); await wait(page, 200)
     check('they are still there after a restart', (await text(page, '.tiles')).includes('of 6 attempts'))
     await page.click('nav >> text=Settings'); await page.click('.tabs >> text=Data')
@@ -423,12 +429,11 @@ const parts = {
   tablet: () => checkSizes([[1024, 768], [820, 1180], [390, 844]]),
 
   async offline() {
-    const server = await preview({ root, logLevel: 'silent', preview: { port: 4399 } })
-    const url = server.resolvedUrls.local[0]
+    // The single file needs no network at all, so only the served app has something to prove here.
     const context = await browser.newContext()
     const page = await context.newPage()
-    await page.goto(url)
-    await page.evaluate(() => navigator.serviceWorker.ready)
+    await page.goto(address)
+    if (isNuxt) await page.evaluate(() => navigator.serviceWorker.ready)
     await wait(page, 500)
     await context.setOffline(true)
     await page.reload()
@@ -436,7 +441,6 @@ const parts = {
     check('the installed app opens without a network', didOpen)
     check('its fonts come along', await page.evaluate(async () => { await document.fonts.ready; return document.fonts.check('600 16px "Saira Condensed"') }))
     await context.close()
-    await new Promise((done) => server.httpServer.close(done))
   },
 
   async speed() {
@@ -587,7 +591,7 @@ const parts = {
     check('someone who used it before gets the same start once', moved === wanted, moved)
     check('and keeps the side', (await text(old, '.bar .side')).includes('P2'))
     await old.click('.ends >> text="Walls"'); await old.click('.corner >> text=Hands'); await wait(old, 400)
-    await old.reload(); await old.waitForSelector('.practice'); await wait(old, 300)
+    await reopen(old); await wait(old, 300)
     const kept = JSON.stringify([await old.isVisible('.hands'), await looks(old)])
     check('later choices stay', /^\[false,.*"end":"Walls"/.test(kept), kept)
     await closeWith(old, 'start after an update')
@@ -850,7 +854,7 @@ const parts = {
     const [download] = await Promise.all([page.waitForEvent('download'), page.click('.designer footer >> text=Export')])
     const saved = JSON.parse((await import('node:fs')).readFileSync(await download.path(), 'utf8'))
     check('the layout is written to a file', saved.layout.name === 'My pad' && saved.layout.parts.length === parts, JSON.stringify(saved).slice(0, 120))
-    await page.reload(); await page.waitForSelector('.practice'); await page.click('nav >> text=Controller Lab'); await page.waitForSelector('.lab'); await wait(page, 200)
+    await reopen(page); await page.click('nav >> text=Controller Lab'); await page.waitForSelector('.lab'); await wait(page, 200)
     check('it is still chosen after a reload', (await page.locator('.device option:checked').innerText()) === 'My pad')
     await page.click('.setup [role="radio"]:has-text("Controller designer")'); await wait(page, 150)
     check('and every part is where it was', (await page.locator('.part').nth(2).getAttribute('transform')) === place)
@@ -898,7 +902,7 @@ const parts = {
   },
 }
 
-const wanted = process.argv.slice(2)
+const wanted = process.argv.slice(2).filter((item) => !item.startsWith('--'))
 for (const [name, run] of Object.entries(parts)) {
   if (wanted.length && !wanted.includes(name)) continue
   try {
@@ -908,5 +912,6 @@ for (const [name, run] of Object.entries(parts)) {
   }
 }
 await browser.close()
+target.close()
 console.log(failures ? `${failures} failed` : 'All browser checks passed')
 process.exit(failures ? 1 : 0)

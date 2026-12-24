@@ -1,0 +1,4 @@
+# Netlify finds Nuxt by itself. This only writes down what it would choose, so a build is the same everywhere.
+[build]
+  command = "npm run build"
+  publish = "dist"

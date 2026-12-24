@@ -2,14 +2,15 @@
   "name": "Tekken Execution Lab",
   "short_name": "Execution Lab",
   "description": "Keyboard execution trainer for Tekken 8. Unofficial fan tool.",
-  "start_url": "./",
-  "scope": "./",
+  "id": "/",
+  "start_url": "/practice",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#0d1013",
   "theme_color": "#0d1013",
   "icons": [
-    { "src": "icons/192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icons/512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icons/maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "/icons/192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
