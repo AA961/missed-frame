@@ -1,6 +1,6 @@
 // What the move to Nuxt could have broken: addresses, one trainer, old data, offline use, reading without JavaScript.
 // Usage: npm run build && npm run build:single && node tests/browser/nuxt.mjs [part ...]
-// Parts: pages routes links listeners legacy exchange webgl offline update
+// Parts: pages routes links listeners legacy exchange webgl offline update workflow
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -19,6 +19,7 @@ const check = (name, isOk, detail = '') => {
   console.log(`${isOk ? 'ok  ' : 'FAIL'} ${name}${isOk || detail === '' ? '' : `: ${detail}`}`)
 }
 const wait = (page, ms) => page.waitForTimeout(ms)
+const expectSoon = async (isTrue, ms = 6000) => { for (const end = Date.now() + ms; Date.now() < end && !(await isTrue()); ) await new Promise((done) => setTimeout(done, 150)) }
 const pathOf = (page) => new URL(page.url()).pathname
 const text = (page, selector) => page.locator(selector).first().innerText()
 const menu = (page, name) => page.click(`header.nav nav >> text="${name}"`)
@@ -246,7 +247,12 @@ const parts = {
     await page.locator('main li button').first().click(); await page.waitForSelector('.replay'); await wait(page, 300)
     check('and play', (await page.locator('.side .align .body button').count()) > 5)
     await page.keyboard.press('Escape'); await wait(page, 100)
-    await menu(page, 'Challenges'); await page.waitForSelector('main')
+    await menu(page, 'Replays'); await page.waitForSelector('main li')
+    const star = () => page.locator('main li .btn[aria-pressed]').first()
+    const wasKept = (await star().getAttribute('aria-pressed')) === 'true'
+    await star().click(); await wait(page, 300); await page.reload(); await page.waitForSelector('main li'); await wait(page, 200)
+    check('marking a replay to keep lasts', ((await star().getAttribute('aria-pressed')) === 'true') !== wasKept)
+    await menu(page, 'Challenges'); await page.waitForSelector(TRAINING['/challenges'])
     check('own plans are there', (await text(page, 'main')).includes('My warm-up'))
     await menu(page, 'Settings'); await page.waitForSelector(TRAINING['/settings']); await page.click('.tabs >> text=Stage'); await wait(page, 400)
     await menu(page, 'Practice'); await page.waitForSelector('.practice'); await page.click('.bar .timing'); await wait(page, 500)
@@ -411,6 +417,83 @@ const parts = {
     second.close()
     await page.context().close()
     rmSync(folder, { recursive: true, force: true })
+  },
+
+  /** One whole visit: from the start page to a guide, practice, a mistake, its replay, the lab, a challenge, the numbers, and then without a network. */
+  async workflow() {
+    const page = await visit({ settings: { ...QUICK, arena: { quality: 'medium' }, lab: { graphics: { quality: 'medium' } } } })
+    const colours = () => page.evaluate(() => {
+      const small = document.createElement('canvas'); small.width = 160; small.height = 90
+      const ctx = small.getContext('2d'); ctx.drawImage(document.querySelector('.lab .stage canvas'), 0, 0, 160, 90)
+      const { data } = ctx.getImageData(0, 0, 160, 90)
+      return new Set(Array.from({ length: data.length / 4 }, (_, index) => (data[index * 4] >> 3) * 1024 + (data[index * 4 + 1] >> 3) * 32 + (data[index * 4 + 2] >> 3))).size
+    })
+    const picture = () => page.evaluate(() => document.querySelector('.lab .stage canvas').toDataURL())
+    await page.goto(`${origin}/`); await page.click('main >> text="Korean backdash"'); await page.waitForSelector('.guide')
+    await page.click('text="Start practice"'); await page.waitForSelector('.practice')
+    await page.selectOption('[aria-label="Character"]', 'jin')
+    check('workflow: a guide leads to its exercise, for another character', (await page.inputValue('[aria-label="Technique"]')) === 'kbd' && (await page.inputValue('[aria-label="Character"]')) === 'jin')
+    await menu(page, 'Settings'); await page.click('[aria-label^="Change Right Punch"]'); await page.keyboard.press('KeyL'); await wait(page, 80)
+    await menu(page, 'Practice'); await page.waitForSelector('.practice'); await wait(page, 100)
+    check('workflow: a new key shows up on the practice page', (await text(page, '.compare')).includes('L'))
+    await page.click('.bar .side'); await wait(page, 60)
+    check('workflow: side P2', (await text(page, '.bar .side')).includes('P2'))
+    // On the right side back is D and forward is A.
+    const press = async (code, isDown, ms) => { await page.keyboard[isDown ? 'down' : 'up'](code); await wait(page, ms) }
+    const open = async () => { await press('KeyD', true, 45); await press('KeyD', false, 45); await press('KeyD', true, 170) }
+    const round = async () => { await press('KeyS', true, 45); await press('KeyS', false, 25); await press('KeyA', true, 45); await press('KeyA', false, 130) }
+    check('workflow: timing checks are off', (await text(page, '.bar .timing')).includes('off'))
+    await open(); await round(); await round(); await round(); await press('KeyD', false, 700)
+    check('workflow: three cancels count on P2', Number(await text(page, '.score dd')) === 3, await text(page, '.score'))
+    await page.keyboard.press('KeyT'); await wait(page, 60)
+    check('workflow: timing checks are on', !(await text(page, '.bar .timing')).includes('off'))
+    await open(); await press('KeyS', true, 60); await press('KeyA', true, 60); await press('KeyS', false, 45); await press('KeyA', false, 60); await press('KeyD', false, 700)
+    await page.keyboard.press('KeyP'); await page.waitForSelector('.replay'); await page.keyboard.press('Space'); await page.click('button[title="Next mistake"]'); await wait(page, 80)
+    check('workflow: the replay explains the mistake', (await text(page, '.coach')).includes('before releasing S'), await text(page, '.coach'))
+    await page.selectOption('.replay select', '0.25'); await page.keyboard.press('Home')
+    const position = async () => Number(await page.inputValue('.replay .scrub input'))
+    await page.keyboard.press('Space')
+    const [from, start] = await Promise.all([position(), page.evaluate(() => performance.now())]); await wait(page, 700)
+    const [to, end] = await Promise.all([position(), page.evaluate(() => performance.now())])
+    check('workflow: a quarter of the speed is a quarter', Math.abs((to - from) / (end - start) - 0.25) < 0.06, `${((to - from) / (end - start)).toFixed(3)}`)
+    check('workflow: my input stands next to the correct one', (await page.locator('.compare section').count()) === 2 && (await page.locator('.align .is-extra, .align .is-order, .align .is-timing').count()) >= 1)
+    await page.keyboard.press('Escape')
+
+    await menu(page, 'Controller Lab'); await page.waitForSelector('.lab')
+    await expectSoon(async () => (await page.locator('.lab .stage canvas[data-flat]').count()) === 0 && (await colours()) > 60)
+    check('workflow: the hands are drawn in 3D', (await page.locator('.lab .stage canvas[data-flat]').count()) === 0 && (await colours()) > 60, `${await colours()} colours`)
+    const moving = await picture(); await wait(page, 500)
+    check('workflow: and they move', (await picture()) !== moving)
+    await page.click('.playback [aria-label="Pause"]'); await wait(page, 500)
+    const still = await picture()
+    const box = await page.locator('.lab .stage canvas').first().boundingBox()
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await page.mouse.down(); await page.mouse.move(box.x + box.width / 2 + 160, box.y + box.height / 2, { steps: 4 }); await page.mouse.up(); await wait(page, 700)
+    const turned = await picture()
+    check('workflow: dragging turns the camera', turned !== still)
+    await page.selectOption('.device', 'ps-dual'); await wait(page, 700)
+    check('workflow: another controller has its own picture', (await picture()) !== turned && (await colours()) > 60)
+    await menu(page, 'Settings'); await page.click('.tabs >> text=Stage'); await wait(page, 100)
+    await menu(page, 'Practice'); await page.waitForSelector('.practice')
+
+    await page.selectOption('[aria-label="Mode"]', 'challenge'); if (!(await text(page, '.bar .timing')).includes('off')) await page.keyboard.press('KeyT')
+    await open(); for (let index = 0; index < 5; index++) await round()
+    await press('KeyD', false, 500)
+    check('workflow: a challenge can be won', (await text(page, '.status')).includes('Done'), await text(page, '.status'))
+    if ((await text(page, '.bar .start')).includes('Stop')) await page.click('.bar .start')
+    await wait(page, 1200)
+    await menu(page, 'Analytics'); await page.waitForSelector('.tiles'); await wait(page, 200)
+    const tiles = await text(page, '.tiles')
+    const attempts = Number(tiles.match(/of (\d+) attempts/)?.[1])
+    check('workflow: the numbers have every attempt', attempts >= 9, tiles.replaceAll('\n', ' '))
+    await page.reload(); await page.waitForSelector('.tiles'); await wait(page, 400)
+    check('workflow: and keep them after a reload', (await text(page, '.tiles')) === tiles, await text(page, '.tiles'))
+    await page.waitForFunction(() => navigator.serviceWorker.controller !== null)
+    await page.context().setOffline(true); await page.reload(); await page.waitForSelector('.tiles'); await wait(page, 400)
+    check('workflow: the same without a network', (await text(page, '.tiles')) === tiles)
+    await page.goto(`${origin}/practice`); await page.waitForSelector('.practice .key'); await wait(page, 200)
+    const saved = await stored(page)
+    check('workflow: character, side and key are kept', saved.character === 'jin' && saved.side === 'p2' && (await text(page, '.compare')).includes('L'), JSON.stringify([saved.character, saved.side]))
+    await closeWith(page, 'workflow')
   },
 }
 

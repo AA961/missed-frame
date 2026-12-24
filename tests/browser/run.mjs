@@ -523,7 +523,8 @@ const parts = {
     check('then both hands arrive on one frame', /is down/.test(await text(page, '.sync')) && !/No direction/.test(await text(page, '.sync')), await text(page, '.sync'))
     await page.click('.bar [title*="Switch side"]'); await wait(page, 300)
     check('the other side works the same', /P2/.test(await text(page, '.bar')) && (await colours(page)) > 60)
-    for (const mode of ['Watch', 'Practise', 'Compare', 'Learn', 'Rhythm', 'Controllers', 'Set up']) { await page.click(`.bar nav >> text="${mode}"`); await wait(page, 450) }
+    // Several controllers in 3D at once take a few seconds to draw on a machine without a graphics card.
+    for (const mode of ['Watch', 'Practise', 'Compare', 'Learn', 'Rhythm', 'Controllers', 'Set up']) { await page.click(`.bar nav >> text="${mode}"`, { timeout: 30000 }); await wait(page, 450) }
     await closeWith(page, 'lab')
   },
 

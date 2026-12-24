@@ -48,9 +48,10 @@ export default defineNuxtConfig({
     '/practice/**': TRAINING,
     '/controller-lab/**': TRAINING,
     '/challenges/**': TRAINING,
-    '/replays/**': PERSONAL,
-    '/analytics/**': PERSONAL,
-    '/settings/**': PERSONAL,
+    // Written twice, because not every host reads "/replays/**" as also meaning "/replays".
+    '/replays': PERSONAL, '/replays/**': PERSONAL,
+    '/analytics': PERSONAL, '/analytics/**': PERSONAL,
+    '/settings': PERSONAL, '/settings/**': PERSONAL,
     // Every known guide is written at build time. Any other address is answered by the server, with a real 404.
     '/techniques/**': { ssr: true },
     '/characters/**': { ssr: true },
@@ -59,14 +60,27 @@ export default defineNuxtConfig({
   nitro: { prerender: { routes: [...PUBLIC_PAGES, ...SHELLS], crawlLinks: false, failOnError: true } },
 
   hooks: {
-    // The browser would fetch the trainer ahead of time on every public page. A guide should not cost a reader the whole trainer.
     'build:manifest': (manifest) => {
-      for (const file of Object.values(manifest)) file.dynamicImports = file.dynamicImports?.filter((name) => !name.includes('components/shell/'))
+      // Files a page might need later are not fetched ahead of time. A guide should not cost a reader the whole trainer,
+      // and the service worker stores everything for a player anyway.
+      for (const file of Object.values(manifest)) file.dynamicImports = []
+      // Every trainer page needs these two. Named here, the browser asks for them at once and not after the first script has run.
+      const nameOf = (end: string): string => {
+        const name = Object.keys(manifest).find((key) => key.endsWith(end))
+        if (!name) throw new Error(`${end} is missing from the build`)
+        return name
+      }
+      const always = [nameOf('layouts/training.vue'), nameOf('components/shell/TrainingRuntime.vue')]
+      for (const page of SHELLS) {
+        const file = manifest[nameOf(`pages${page}/index.vue`)]
+        file.imports = [...new Set([...(file.imports ?? []), ...always])]
+      }
     },
   },
 
   // No page loads data, so there is nothing to put in payload files.
-  experimental: { payloadExtraction: false },
+  // The service worker looks after new versions, so Nuxt does not have to ask for them as well.
+  experimental: { payloadExtraction: false, appManifest: false },
   vite: { assetsInclude: ['**/*.bin'], build: { target: 'es2022' } },
 
   typescript: {

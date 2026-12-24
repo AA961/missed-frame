@@ -16,6 +16,15 @@ if (import.meta.client && !useNuxtApp().isHydrating) startWhenNeeded()
 onMounted(startWhenNeeded)
 watch(() => route.meta.needsTrainer, startWhenNeeded)
 const hasOfflineSupport = !import.meta.dev
+
+/** Once the trainer runs, its small pages are fetched in the background, so the menu answers at once. The Controller Lab is big and waits until it is opened. */
+const NEXT_PAGES = ['/practice', '/techniques', '/challenges', '/replays', '/analytics', '/settings']
+watch(() => shell.isReady, () => {
+  onNuxtReady(() => {
+    // Without a network they are simply loaded when they are opened.
+    void Promise.allSettled([...NEXT_PAGES.map((path) => preloadRouteComponents(path)), import('@/views/TechniquesPage.vue')])
+  })
+}, { once: true })
 </script>
 
 <template>

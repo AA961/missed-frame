@@ -129,6 +129,11 @@ describe('offline copy', () => {
   })
   it('names neither this computer nor its folders', () => {
     const folder = `${output}/public/_nuxt`
-    for (const name of readdirSync(folder)) if (name.endsWith('.js')) expect(readFileSync(`${folder}/${name}`, 'utf8'), name).not.toMatch(/\/home\/user|localhost:\d+/)
+    const project = fileURLToPath(new URL('../..', import.meta.url)).replace(/[\\/]$/, '')
+    for (const name of readdirSync(folder).filter((item) => item.endsWith('.js'))) {
+      const code = readFileSync(`${folder}/${name}`, 'utf8')
+      expect(code.includes(project) || code.includes(JSON.stringify(project).slice(1, -1)), name).toBe(false)
+      expect(code, name).not.toMatch(/localhost:\d+/)
+    }
   })
 })

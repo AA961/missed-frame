@@ -19,8 +19,8 @@ import TrainingBar, { type PanelId } from '@/components/practice/TrainingBar.vue
 import AppIcon from '@/components/ui/AppIcon.vue'
 import SegmentedControl from '@/components/ui/SegmentedControl.vue'
 
-/** The 3D hands are only loaded when they are switched on. */
-const PracticeHands = defineAsyncComponent(() => import('@/components/controller-lab/PracticeHands.vue'))
+/** The 3D hands are only loaded when they are switched on. The rest of the page never waits for them. */
+const PracticeHands = defineAsyncComponent({ loader: () => import('@/components/controller-lab/PracticeHands.vue'), suspensible: false })
 
 const trainer = useTrainer()
 const { state } = useSettings()

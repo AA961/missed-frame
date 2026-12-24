@@ -7,7 +7,7 @@ import { CATEGORY_NAMES, CHARACTER_INFO } from '@/techniques/library'
 import { findTechnique, slugOf, slugOfCharacter, techniqueBySlug } from '@/techniques/slugs'
 import { CONFIDENCE_NAMES } from '@/utilities/names'
 
-const GuideNumbers = defineAsyncComponent(() => import('@/components/GuideNumbers.vue'))
+const GuideNumbers = defineAsyncComponent({ loader: () => import('@/components/GuideNumbers.vue'), suspensible: false })
 
 const slug = String(useRoute().params.slug)
 const found = techniqueBySlug(slug)
