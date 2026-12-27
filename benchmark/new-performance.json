@@ -1,0 +1,170 @@
+{
+  "when": "2026-12-24T17:23:27.746Z",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "browser": "159.0.8154.112",
+  "processor": "Intel(R) Xeon(R) Processor @ 2.80GHz",
+  "cores": 4,
+  "memoryGb": 16.9,
+  "refresh": 60,
+  "size": "1440x900",
+  "scale": "1",
+  "fighter": "zaid",
+  "seconds": 3,
+  "rows": [
+    {
+      "quality": "performance",
+      "name": "1 Fighter standing",
+      "verdict": "below the goal",
+      "runs": [
+        {
+          "pictures": 91,
+          "perSecond": 30.2,
+          "under18": 8.9,
+          "median": 33.3,
+          "p95": 49.9,
+          "p99": 50.1,
+          "over20": 91.11,
+          "over33": 25.56,
+          "workMedian": 28.5,
+          "workP95": 29.9,
+          "copyMedian": 23.6,
+          "gpuMedian": null,
+          "gpuP95": null,
+          "calls": 4,
+          "triangles": 10401,
+          "longTasks": 0,
+          "longest": 0,
+          "heapMb": 18.3,
+          "buffer": "1224 x 501",
+          "contexts": 1,
+          "heapGrowthMb": 0.2,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "quality": "performance",
+      "name": "2 Korean backdash",
+      "verdict": "below the goal",
+      "runs": [
+        {
+          "pictures": 116,
+          "perSecond": 36.8,
+          "under18": 36.5,
+          "median": 33.3,
+          "p95": 33.4,
+          "p99": 33.4,
+          "over20": 63.48,
+          "over33": 11.3,
+          "workMedian": 21.6,
+          "workP95": 23.3,
+          "copyMedian": 17.1,
+          "gpuMedian": null,
+          "gpuP95": null,
+          "calls": 4,
+          "triangles": 10401,
+          "longTasks": 0,
+          "longest": 0,
+          "heapMb": 16.5,
+          "buffer": "1224 x 386",
+          "contexts": 1,
+          "heapGrowthMb": 0.4,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "quality": "performance",
+      "name": "5 Fighter and two hands",
+      "verdict": "below the goal",
+      "runs": [
+        {
+          "pictures": 31,
+          "perSecond": 9.8,
+          "under18": 0,
+          "median": 100,
+          "p95": 116.7,
+          "p99": 116.8,
+          "over20": 100,
+          "over33": 93.33,
+          "workMedian": 98,
+          "workP95": 100.8,
+          "copyMedian": 92,
+          "gpuMedian": null,
+          "gpuP95": null,
+          "calls": 37,
+          "triangles": 35391,
+          "longTasks": 29,
+          "longest": 108,
+          "heapMb": 25.6,
+          "buffer": "733 x 454",
+          "contexts": 1,
+          "heapGrowthMb": 0.4,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "quality": "performance",
+      "name": "8 Replay, two fighters, four hands",
+      "verdict": "below the goal",
+      "runs": [
+        {
+          "pictures": 28,
+          "perSecond": 8.9,
+          "under18": 0,
+          "median": 116.6,
+          "p95": 116.8,
+          "p99": 133.3,
+          "over20": 100,
+          "over33": 100,
+          "workMedian": 106.1,
+          "workP95": 110.6,
+          "copyMedian": 100.2,
+          "gpuMedian": null,
+          "gpuP95": null,
+          "calls": 66,
+          "triangles": 60158,
+          "longTasks": 27,
+          "longest": 116,
+          "heapMb": 23.3,
+          "buffer": "552 x 220",
+          "contexts": 1,
+          "heapGrowthMb": 0.3,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "quality": "performance",
+      "name": "11 Long practice",
+      "verdict": "below the goal",
+      "runs": [
+        {
+          "pictures": 31,
+          "perSecond": 9.5,
+          "under18": 3.3,
+          "median": 100.1,
+          "p95": 116.7,
+          "p99": 116.7,
+          "over20": 96.67,
+          "over33": 93.33,
+          "workMedian": 100.6,
+          "workP95": 104.6,
+          "copyMedian": 94.8,
+          "gpuMedian": null,
+          "gpuP95": null,
+          "calls": 37,
+          "triangles": 35391,
+          "longTasks": 29,
+          "longest": 109,
+          "heapMb": 21.8,
+          "buffer": "733 x 454",
+          "contexts": 1,
+          "heapGrowthMb": 0.4,
+          "problems": []
+        }
+      ]
+    }
+  ]
+}

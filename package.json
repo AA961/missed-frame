@@ -21,7 +21,15 @@
     "test:integration": "vitest run --project integration",
     "test:browser": "npm run test:browser:single && npm run test:browser:nuxt",
     "test:browser:single": "node tests/browser/run.mjs",
-    "test:browser:nuxt": "node tests/browser/run.mjs --nuxt && node tests/browser/nuxt.mjs",
+    "test:browser:nuxt": "node tests/browser/run.mjs --nuxt && node tests/browser/nuxt.mjs && node tests/browser/landing.mjs",
+    "bench:landing": "node tests/browser/bench.mjs",
+    "bench:practice": "node tests/browser/practiceBench.mjs",
+    "motion:dev": "vite -c build/motion/vite.config.ts",
+    "motion:build": "vue-tsc --noEmit -p tsconfig.tools.json && vite build -c build/motion/vite.config.ts",
+    "motion:export": "node build/motion/export.mjs",
+    "motion:validate": "node build/motion/validate.mjs",
+    "motion:subtitles": "node build/motion/subtitles.mjs",
+    "test:motion": "npm run motion:build && node tests/browser/motion.mjs",
     "analyze": "nuxt analyze --no-serve"
   },
   "dependencies": {

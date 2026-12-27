@@ -9,20 +9,20 @@ Nothing has been published. These are the steps for when you want to.
 
 ## Commands
 
-| Command | Result |
-| --- | --- |
-| `npm run dev` | Development server, usually <http://localhost:3000> |
-| `npm run build` | The website, in `.output` |
-| `npm run preview` | Runs that build |
+| Command                | Result                                                                  |
+| ---------------------- | ----------------------------------------------------------------------- |
+| `npm run dev`          | Development server, usually <http://localhost:3000>                     |
+| `npm run build`        | The website, in `.output`                                               |
+| `npm run preview`      | Runs that build                                                         |
 | `npm run build:single` | One HTML file, `dist-single/index.html`, that opens with a double click |
-| `npm run analyze` | What is in the browser files, in `.nuxt/analyze` |
+| `npm run analyze`      | What is in the browser files, in `.nuxt/analyze`                        |
 
 ## Settings
 
-| Variable | Meaning | Needed |
-| --- | --- | --- |
+| Variable               | Meaning                                                                                                                   | Needed                              |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
 | `NUXT_PUBLIC_SITE_URL` | The public address, such as `https://example.org`. Used for canonical addresses, social links, the sitemap and robots.txt | For publishing anywhere but Netlify |
-| `PORT`, `HOST` | Where the Node server listens. Default port 3000 | No |
+| `PORT`, `HOST`         | Where the Node server listens. Default port 3000                                                                          | No                                  |
 
 Set the address **before** `npm run build`, because the public pages are written during the build. Netlify sets `URL` by itself and that is used when the variable is missing. Without either, no canonical address is written. No domain is built into the code.
 

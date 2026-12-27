@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { RouterView } from 'vue-router'
-import { useTrainingShell } from '@/composables/useTrainingShell'
-import TrainingFrame from '@/components/shell/TrainingFrame.vue'
-import TrainingRuntime from '@/components/shell/TrainingRuntime.vue'
+import { RouterView } from "vue-router";
+import { useTrainingShell } from "@/composables/useTrainingShell";
+import TrainingFrame from "@/components/shell/TrainingFrame.vue";
+import TrainingRuntime from "@/components/shell/TrainingRuntime.vue";
 
-const shell = useTrainingShell()
+const shell = useTrainingShell();
 </script>
 
 <template>

@@ -1,0 +1,77 @@
+{
+  "when": "2026-12-24T17:24:44.491Z",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "browser": "159.0.8154.112",
+  "processor": "Intel(R) Xeon(R) Processor @ 2.80GHz",
+  "cores": 4,
+  "memoryGb": 16.9,
+  "refresh": 60,
+  "size": "1440x900",
+  "scale": "1",
+  "fighter": "zaid",
+  "seconds": 3,
+  "rows": [
+    {
+      "quality": "performance",
+      "name": "11 Long practice",
+      "verdict": "below the goal",
+      "runs": [
+        {
+          "pictures": 549,
+          "perSecond": 9.1,
+          "under18": 0,
+          "median": 116.6,
+          "p95": 116.8,
+          "p99": 133.4,
+          "over20": 100,
+          "over33": 99.82,
+          "workMedian": 102,
+          "workP95": 113.2,
+          "copyMedian": 96.4,
+          "gpuMedian": null,
+          "gpuP95": null,
+          "calls": 37,
+          "triangles": 35391,
+          "longTasks": 547,
+          "longest": 162,
+          "heapMb": 28,
+          "buffer": "733 x 454",
+          "contexts": 1,
+          "heapGrowthMb": 2.1,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "quality": "performance",
+      "name": "12 Practice, Lab and Replays in turn",
+      "verdict": "below the goal",
+      "runs": [
+        {
+          "pictures": 27,
+          "perSecond": 5.3,
+          "under18": 0,
+          "median": 133.3,
+          "p95": 283.4,
+          "p99": 816.7,
+          "over20": 100,
+          "over33": 100,
+          "workMedian": 115.6,
+          "workP95": 288.3,
+          "copyMedian": 111.8,
+          "gpuMedian": null,
+          "gpuP95": null,
+          "calls": 37,
+          "triangles": 35391,
+          "longTasks": 27,
+          "longest": 705,
+          "heapMb": 21.5,
+          "buffer": "1440 x 542",
+          "contexts": 0,
+          "heapGrowthMb": 1,
+          "problems": []
+        }
+      ]
+    }
+  ]
+}

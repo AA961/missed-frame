@@ -1,0 +1,387 @@
+{
+  "when": "2026-12-24T17:22:34.411Z",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "browser": "159.0.8154.112",
+  "processor": "Intel(R) Xeon(R) Processor @ 2.80GHz",
+  "cores": 4,
+  "memoryGb": 16.9,
+  "refresh": 60,
+  "size": "1440x900",
+  "scale": "1",
+  "fighter": "zaid",
+  "seconds": 3,
+  "rows": [
+    {
+      "quality": "high",
+      "name": "1 Fighter standing",
+      "verdict": "below the goal",
+      "runs": [
+        {
+          "pictures": 28,
+          "perSecond": 9.2,
+          "under18": 0,
+          "median": 100.1,
+          "p95": 133.3,
+          "p99": 133.3,
+          "over20": 100,
+          "over33": 100,
+          "workMedian": 94.7,
+          "workP95": 114.9,
+          "copyMedian": 91.2,
+          "gpuMedian": null,
+          "gpuP95": null,
+          "calls": 9,
+          "triangles": 73094,
+          "longTasks": 27,
+          "longest": 130,
+          "heapMb": 17.1,
+          "buffer": "1440 x 589",
+          "contexts": 1,
+          "heapGrowthMb": 0.2,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "quality": "high",
+      "name": "2 Korean backdash",
+      "verdict": "below the goal",
+      "runs": [
+        {
+          "pictures": 36,
+          "perSecond": 11.1,
+          "under18": 0,
+          "median": 83.4,
+          "p95": 100.1,
+          "p99": 116.7,
+          "over20": 100,
+          "over33": 100,
+          "workMedian": 78.4,
+          "workP95": 93.3,
+          "copyMedian": 74.3,
+          "gpuMedian": null,
+          "gpuP95": null,
+          "calls": 9,
+          "triangles": 73094,
+          "longTasks": 35,
+          "longest": 107,
+          "heapMb": 17.5,
+          "buffer": "1440 x 454",
+          "contexts": 1,
+          "heapGrowthMb": 0.5,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "quality": "high",
+      "name": "3 Wavedash",
+      "verdict": "below the goal",
+      "runs": [
+        {
+          "pictures": 37,
+          "perSecond": 10.9,
+          "under18": 0,
+          "median": 83.4,
+          "p95": 116.7,
+          "p99": 116.7,
+          "over20": 100,
+          "over33": 100,
+          "workMedian": 77.9,
+          "workP95": 91.9,
+          "copyMedian": 72.9,
+          "gpuMedian": null,
+          "gpuP95": null,
+          "calls": 10,
+          "triangles": 78293,
+          "longTasks": 37,
+          "longest": 113,
+          "heapMb": 16.6,
+          "buffer": "1440 x 454",
+          "contexts": 1,
+          "heapGrowthMb": 0.7,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "quality": "high",
+      "name": "4 Electrics with effects",
+      "verdict": "below the goal",
+      "runs": [
+        {
+          "pictures": 49,
+          "perSecond": 12.5,
+          "under18": 0,
+          "median": 83.3,
+          "p95": 100,
+          "p99": 116.7,
+          "over20": 100,
+          "over33": 100,
+          "workMedian": 66.6,
+          "workP95": 92.2,
+          "copyMedian": 63.6,
+          "gpuMedian": null,
+          "gpuP95": null,
+          "calls": 9,
+          "triangles": 73094,
+          "longTasks": 49,
+          "longest": 104,
+          "heapMb": 19.8,
+          "buffer": "1440 x 454",
+          "contexts": 1,
+          "heapGrowthMb": 1,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "quality": "high",
+      "name": "5 Fighter and two hands",
+      "verdict": "below the goal",
+      "runs": [
+        {
+          "pictures": 13,
+          "perSecond": 3,
+          "under18": 0,
+          "median": 350,
+          "p95": 366.7,
+          "p99": 366.7,
+          "over20": 100,
+          "over33": 100,
+          "workMedian": 337,
+          "workP95": 356.1,
+          "copyMedian": 330.8,
+          "gpuMedian": null,
+          "gpuP95": null,
+          "calls": 59,
+          "triangles": 323214,
+          "longTasks": 13,
+          "longest": 365,
+          "heapMb": 37.2,
+          "buffer": "862 x 454",
+          "contexts": 1,
+          "heapGrowthMb": 0.6,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "quality": "high",
+      "name": "6 Fighter, leverless, hands",
+      "verdict": "below the goal",
+      "runs": [
+        {
+          "pictures": 13,
+          "perSecond": 3.1,
+          "under18": 0,
+          "median": 333.4,
+          "p95": 350,
+          "p99": 350,
+          "over20": 100,
+          "over33": 100,
+          "workMedian": 326.3,
+          "workP95": 341.3,
+          "copyMedian": 320.3,
+          "gpuMedian": null,
+          "gpuP95": null,
+          "calls": 72,
+          "triangles": 316944,
+          "longTasks": 13,
+          "longest": 350,
+          "heapMb": 37.3,
+          "buffer": "862 x 454",
+          "contexts": 1,
+          "heapGrowthMb": 0.5,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "quality": "high",
+      "name": "7 Replay, two fighters",
+      "verdict": "below the goal",
+      "runs": [
+        {
+          "pictures": 41,
+          "perSecond": 12.2,
+          "under18": 0,
+          "median": 83.3,
+          "p95": 100.1,
+          "p99": 100.1,
+          "over20": 100,
+          "over33": 100,
+          "workMedian": 70.1,
+          "workP95": 84.8,
+          "copyMedian": 64.5,
+          "gpuMedian": null,
+          "gpuP95": null,
+          "calls": 12,
+          "triangles": 51994,
+          "longTasks": 40,
+          "longest": 97,
+          "heapMb": 25.5,
+          "buffer": "552 x 330",
+          "contexts": 1,
+          "heapGrowthMb": 0.3,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "quality": "high",
+      "name": "8 Replay, two fighters, four hands",
+      "verdict": "below the goal",
+      "runs": [
+        {
+          "pictures": 6,
+          "perSecond": 1.8,
+          "under18": 0,
+          "median": 466.7,
+          "p95": 1083.4,
+          "p99": 1083.4,
+          "over20": 100,
+          "over33": 100,
+          "workMedian": 457.1,
+          "workP95": 1063.9,
+          "copyMedian": 444.9,
+          "gpuMedian": null,
+          "gpuP95": null,
+          "calls": 110,
+          "triangles": 560206,
+          "longTasks": 5,
+          "longest": 1075,
+          "heapMb": 31.9,
+          "buffer": "552 x 254",
+          "contexts": 1,
+          "heapGrowthMb": 0.6,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "quality": "high",
+      "name": "9 Fast scrubbing",
+      "verdict": "below the goal",
+      "runs": [
+        {
+          "pictures": 37,
+          "perSecond": 11.7,
+          "under18": 0,
+          "median": 83.3,
+          "p95": 100,
+          "p99": 116.7,
+          "over20": 100,
+          "over33": 100,
+          "workMedian": 77.7,
+          "workP95": 86.1,
+          "copyMedian": 72.7,
+          "gpuMedian": null,
+          "gpuP95": null,
+          "calls": 12,
+          "triangles": 51994,
+          "longTasks": 36,
+          "longest": 98,
+          "heapMb": 19.6,
+          "buffer": "552 x 330",
+          "contexts": 1,
+          "heapGrowthMb": 0.2,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "quality": "high",
+      "name": "10 Changing fighter and controller",
+      "verdict": "below the goal",
+      "runs": [
+        {
+          "pictures": 21,
+          "perSecond": 3.4,
+          "under18": 0,
+          "median": 300,
+          "p95": 366.7,
+          "p99": 366.7,
+          "over20": 100,
+          "over33": 100,
+          "workMedian": 282.6,
+          "workP95": 313.1,
+          "copyMedian": 275.6,
+          "gpuMedian": null,
+          "gpuP95": null,
+          "calls": 67,
+          "triangles": 344796,
+          "longTasks": 21,
+          "longest": 375,
+          "heapMb": 33.3,
+          "buffer": "862 x 454",
+          "contexts": 1,
+          "heapGrowthMb": 0.5,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "quality": "high",
+      "name": "11 Long practice",
+      "verdict": "below the goal",
+      "runs": [
+        {
+          "pictures": 13,
+          "perSecond": 2.9,
+          "under18": 0,
+          "median": 366.6,
+          "p95": 400,
+          "p99": 400,
+          "over20": 100,
+          "over33": 100,
+          "workMedian": 349.4,
+          "workP95": 377.8,
+          "copyMedian": 342,
+          "gpuMedian": null,
+          "gpuP95": null,
+          "calls": 59,
+          "triangles": 323214,
+          "longTasks": 13,
+          "longest": 393,
+          "heapMb": 37.3,
+          "buffer": "862 x 454",
+          "contexts": 1,
+          "heapGrowthMb": 0.6,
+          "problems": []
+        }
+      ]
+    },
+    {
+      "quality": "high",
+      "name": "12 Practice, Lab and Replays in turn",
+      "verdict": "below the goal",
+      "runs": [
+        {
+          "pictures": 15,
+          "perSecond": 2.2,
+          "under18": 0,
+          "median": 350,
+          "p95": 499.9,
+          "p99": 499.9,
+          "over20": 100,
+          "over33": 100,
+          "workMedian": 341.9,
+          "workP95": 463,
+          "copyMedian": 334.3,
+          "gpuMedian": null,
+          "gpuP95": null,
+          "calls": 127,
+          "triangles": 323289,
+          "longTasks": 13,
+          "longest": 465,
+          "heapMb": 32.4,
+          "buffer": "300 x 150",
+          "contexts": 1,
+          "heapGrowthMb": 2.2,
+          "problems": []
+        }
+      ]
+    }
+  ]
+}

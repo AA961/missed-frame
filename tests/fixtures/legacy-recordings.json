@@ -1,1 +1,860 @@
-[{"techniqueId":"kbd","technique":{"id":"kbd","name":"Korean backdash","abbr":"KBD","category":"backdash","difficulty":3,"sources":["wavuCancel","mishimaryuBackdash","junkfood"],"confidence":"verified","purpose":"Chain backdashes faster than one can recover, to leave range while staying safe.","routes":[{"id":"socd","name":"Keep back held","text":"b@4(1-12)<20 n@3(1-10)<20 b@11(10-12) | db@2(1-5) b@2(1-5) bf@2(1-5) b@11(10-12)","anchor":"back","needsNeutralSocd":true,"note":"For keyboards and button boxes. Back stays down the whole time. Tap down, then tap forward. Back plus forward reads as neutral.","confidence":"verified","opening":[{"mask":4,"ideal":4,"min":1,"max":12,"limit":20},{"mask":0,"ideal":3,"min":1,"max":10,"limit":20},{"mask":4,"ideal":11,"min":10,"max":12}],"loop":[{"mask":6,"ideal":2,"min":1,"max":5},{"mask":4,"ideal":2,"min":1,"max":5},{"mask":12,"ideal":2,"min":1,"max":5},{"mask":4,"ideal":11,"min":10,"max":12}]},{"id":"trad","name":"Release back","text":"b@4(1-12)<20 n@3(1-10)<20 b@11(10-12) | db@2(1-5) b@2(1-5) n@2(1-5) b@11(10-12)","note":"The traditional way, for a d-pad, a stick or any keyboard. Letting go and pressing back again gives the next backdash.","mistakes":["Holding back the whole time. Without a neutral there is no next backdash.","Lifting straight from down-back. Go through back first.","Cancelling before the backdash has travelled."],"tips":["Let go of back once in every round: down-back, back, let go, back again.","Let the dash slide first. Then do the rest in one quick motion."],"confidence":"verified","opening":[{"mask":4,"ideal":4,"min":1,"max":12,"limit":20},{"mask":0,"ideal":3,"min":1,"max":10,"limit":20},{"mask":4,"ideal":11,"min":10,"max":12}],"loop":[{"mask":6,"ideal":2,"min":1,"max":5},{"mask":4,"ideal":2,"min":1,"max":5},{"mask":0,"ideal":2,"min":1,"max":5},{"mask":4,"ideal":11,"min":10,"max":12}]},{"id":"step","name":"Up cancel","text":"b@4(1-12)<20 n@3(1-10)<20 b@11(10-12) | u@2(1-5) n@2(1-5) b@3(1-8) n@2(1-6) b@11(10-12)","note":"Cancels with a sidestep. Slower, and it drops your guard during the step, so Wavu Wiki does not recommend it.","confidence":"verified","opening":[{"mask":4,"ideal":4,"min":1,"max":12,"limit":20},{"mask":0,"ideal":3,"min":1,"max":10,"limit":20},{"mask":4,"ideal":11,"min":10,"max":12}],"loop":[{"mask":1,"ideal":2,"min":1,"max":5},{"mask":0,"ideal":2,"min":1,"max":5},{"mask":4,"ideal":3,"min":1,"max":8},{"mask":0,"ideal":2,"min":1,"max":6},{"mask":4,"ideal":11,"min":10,"max":12}]}],"mistakes":["Letting go of back, which ends the chain.","Down and forward overlapping.","Cancelling before the backdash has travelled."],"tips":["Back never moves. Down and forward never overlap.","Let the dash slide, then do the three quick inputs together."],"characters":["kazuya","reina","devilJin","jin","heihachi","generic"]},"routeId":"socd","character":"kazuya","side":"p1","mode":"rhythm","isTimed":false,"speed":0.6,"tolerance":2,"overlapMs":35,"shouldRetryStep":false,"socd":"neutral","bindings":{"1":["KeyU"],"2":["KeyI"],"3":["KeyJ"],"4":["KeyK"],"up":["KeyW"],"left":["KeyA"],"down":["KeyS"],"right":["KeyD"],"1+2":[],"3+4":[],"1+3":[],"2+4":[],"1+4":[],"2+3":[],"1+2+3":[],"1+2+4":[],"1+3+4":[],"2+3+4":[],"1+2+3+4":[],"heat":[],"rage":[],"toggleRun":["Space"],"restart":["KeyR"],"resetPosition":["Backspace"],"switchSide":["Tab"],"toggleTiming":["KeyT"],"replayLast":["KeyP"],"replayPause":["Space"],"prevInput":["ArrowLeft"],"nextInput":["ArrowRight"],"prevFrame":["Shift+ArrowLeft"],"nextFrame":["Shift+ArrowRight"],"replayStart":["Home"],"replayEnd":["End"],"toggleMetronome":["KeyM"],"toggleGuide":["KeyG"],"fullscreen":["KeyF"],"openSettings":["Comma"],"exit":["Escape"]},"limits":null,"setup":{"deviceId":"keyboard-tkl","gripId":"typing","source":"keyboard","actions":{"1":"KeyU","2":"KeyI","3":"KeyJ","4":"KeyK","up":"KeyW","down":"KeyS","left":"KeyA","right":"KeyD"},"fingers":{"KeyU":"right-index","KeyI":"right-middle","KeyJ":"right-index","KeyK":"right-middle","KeyW":"left-middle","KeyS":"left-middle","KeyA":"left-ring","KeyD":"left-index"}},"id":"my1k3syp-h4","at":1798116445537,"gridOffsetMs":7.733333333240125,"events":[{"id":0,"t":0,"input":"back","isDown":true,"code":"KeyA"},{"id":1,"t":101.4000000001397,"input":"back","isDown":false,"code":"KeyA"},{"id":2,"t":155.70000000018626,"input":"back","isDown":true,"code":"KeyA"},{"id":3,"t":330.9000000001397,"input":"down","isDown":true,"code":"KeyS"},{"id":4,"t":382.30000000004657,"input":"down","isDown":false,"code":"KeyS"},{"id":5,"t":415.30000000004657,"input":"fwd","isDown":true,"code":"KeyD"},{"id":6,"t":469,"input":"fwd","isDown":false,"code":"KeyD"},{"id":7,"t":616.5,"input":"down","isDown":true,"code":"KeyS"},{"id":8,"t":667,"input":"down","isDown":false,"code":"KeyS"},{"id":9,"t":698.6000000000931,"input":"fwd","isDown":true,"code":"KeyD"},{"id":10,"t":752,"input":"fwd","isDown":false,"code":"KeyD"},{"id":11,"t":890.5,"input":"down","isDown":true,"code":"KeyS"},{"id":12,"t":939,"input":"down","isDown":false,"code":"KeyS"},{"id":13,"t":967.5,"input":"fwd","isDown":true,"code":"KeyD"},{"id":14,"t":1019.4000000001397,"input":"fwd","isDown":false,"code":"KeyD"},{"id":15,"t":1158.4000000001397,"input":"back","isDown":false,"code":"KeyA"}],"marks":[{"t":469,"type":"rep","result":{"isOk":true,"verdict":"correct","segments":[{"mask":4,"frames":6,"ms":101.4000000001397,"min":1,"max":12,"ideal":4,"off":0},{"mask":0,"frames":3,"ms":54.300000000046566,"min":1,"max":10,"ideal":3,"off":0},{"mask":4,"frames":11,"ms":175.19999999995343,"min":10,"max":12,"ideal":11,"off":0},{"mask":6,"frames":3,"ms":51.39999999990687,"min":1,"max":5,"ideal":2,"off":0},{"mask":4,"frames":2,"ms":33,"min":1,"max":5,"ideal":2,"off":0},{"mask":12,"frames":3,"ms":53.699999999953434,"min":1,"max":5,"ideal":2,"off":0}],"t":1084.6999999999534,"startT":615.6999999999534,"frames":28,"routeId":"socd","cancelFrame":12,"distance":0.44776952903895145}},{"t":752,"type":"rep","result":{"isOk":true,"verdict":"correct","segments":[{"mask":4,"frames":9,"ms":147.5,"min":10,"max":12,"ideal":11,"off":-1},{"mask":6,"frames":3,"ms":50.5,"min":1,"max":5,"ideal":2,"off":0},{"mask":4,"frames":2,"ms":31.600000000093132,"min":1,"max":5,"ideal":2,"off":0},{"mask":12,"frames":3,"ms":53.39999999990687,"min":1,"max":5,"ideal":2,"off":0}],"t":1367.6999999999534,"startT":1084.6999999999534,"frames":17,"routeId":"socd","cancelFrame":10,"distance":0.38746584547968643}},{"t":1019.4000000001397,"type":"rep","result":{"isOk":true,"verdict":"correct","segments":[{"mask":4,"frames":8,"ms":138.5,"min":10,"max":12,"ideal":11,"off":-2},{"mask":6,"frames":3,"ms":48.5,"min":1,"max":5,"ideal":2,"off":0},{"mask":4,"frames":2,"ms":28.5,"min":1,"max":5,"ideal":2,"off":0},{"mask":12,"frames":3,"ms":51.9000000001397,"min":1,"max":5,"ideal":2,"off":0}],"t":1635.1000000000931,"startT":1367.6999999999534,"frames":16,"routeId":"socd","cancelFrame":9,"distance":0.35389503439744274}}],"durationMs":1608.4000000001397,"startX":0,"isFavourite":false},{"techniqueId":"kbd","technique":{"id":"kbd","name":"Korean backdash","abbr":"KBD","category":"backdash","difficulty":3,"sources":["wavuCancel","mishimaryuBackdash","junkfood"],"confidence":"verified","purpose":"Chain backdashes faster than one can recover, to leave range while staying safe.","routes":[{"id":"socd","name":"Keep back held","text":"b@4(1-12)<20 n@3(1-10)<20 b@11(10-12) | db@2(1-5) b@2(1-5) bf@2(1-5) b@11(10-12)","anchor":"back","needsNeutralSocd":true,"note":"For keyboards and button boxes. Back stays down the whole time. Tap down, then tap forward. Back plus forward reads as neutral.","confidence":"verified","opening":[{"mask":4,"ideal":4,"min":1,"max":12,"limit":20},{"mask":0,"ideal":3,"min":1,"max":10,"limit":20},{"mask":4,"ideal":11,"min":10,"max":12}],"loop":[{"mask":6,"ideal":2,"min":1,"max":5},{"mask":4,"ideal":2,"min":1,"max":5},{"mask":12,"ideal":2,"min":1,"max":5},{"mask":4,"ideal":11,"min":10,"max":12}]},{"id":"trad","name":"Release back","text":"b@4(1-12)<20 n@3(1-10)<20 b@11(10-12) | db@2(1-5) b@2(1-5) n@2(1-5) b@11(10-12)","note":"The traditional way, for a d-pad, a stick or any keyboard. Letting go and pressing back again gives the next backdash.","mistakes":["Holding back the whole time. Without a neutral there is no next backdash.","Lifting straight from down-back. Go through back first.","Cancelling before the backdash has travelled."],"tips":["Let go of back once in every round: down-back, back, let go, back again.","Let the dash slide first. Then do the rest in one quick motion."],"confidence":"verified","opening":[{"mask":4,"ideal":4,"min":1,"max":12,"limit":20},{"mask":0,"ideal":3,"min":1,"max":10,"limit":20},{"mask":4,"ideal":11,"min":10,"max":12}],"loop":[{"mask":6,"ideal":2,"min":1,"max":5},{"mask":4,"ideal":2,"min":1,"max":5},{"mask":0,"ideal":2,"min":1,"max":5},{"mask":4,"ideal":11,"min":10,"max":12}]},{"id":"step","name":"Up cancel","text":"b@4(1-12)<20 n@3(1-10)<20 b@11(10-12) | u@2(1-5) n@2(1-5) b@3(1-8) n@2(1-6) b@11(10-12)","note":"Cancels with a sidestep. Slower, and it drops your guard during the step, so Wavu Wiki does not recommend it.","confidence":"verified","opening":[{"mask":4,"ideal":4,"min":1,"max":12,"limit":20},{"mask":0,"ideal":3,"min":1,"max":10,"limit":20},{"mask":4,"ideal":11,"min":10,"max":12}],"loop":[{"mask":1,"ideal":2,"min":1,"max":5},{"mask":0,"ideal":2,"min":1,"max":5},{"mask":4,"ideal":3,"min":1,"max":8},{"mask":0,"ideal":2,"min":1,"max":6},{"mask":4,"ideal":11,"min":10,"max":12}]}],"mistakes":["Letting go of back, which ends the chain.","Down and forward overlapping.","Cancelling before the backdash has travelled."],"tips":["Back never moves. Down and forward never overlap.","Let the dash slide, then do the three quick inputs together."],"characters":["kazuya","reina","devilJin","jin","heihachi","generic"]},"routeId":"socd","character":"kazuya","side":"p1","mode":"rhythm","isTimed":false,"speed":0.6,"tolerance":2,"overlapMs":35,"shouldRetryStep":false,"socd":"neutral","bindings":{"1":["KeyU"],"2":["KeyI"],"3":["KeyJ"],"4":["KeyK"],"up":["KeyW"],"left":["KeyA"],"down":["KeyS"],"right":["KeyD"],"1+2":[],"3+4":[],"1+3":[],"2+4":[],"1+4":[],"2+3":[],"1+2+3":[],"1+2+4":[],"1+3+4":[],"2+3+4":[],"1+2+3+4":[],"heat":[],"rage":[],"toggleRun":["Space"],"restart":["KeyR"],"resetPosition":["Backspace"],"switchSide":["Tab"],"toggleTiming":["KeyT"],"replayLast":["KeyP"],"replayPause":["Space"],"prevInput":["ArrowLeft"],"nextInput":["ArrowRight"],"prevFrame":["Shift+ArrowLeft"],"nextFrame":["Shift+ArrowRight"],"replayStart":["Home"],"replayEnd":["End"],"toggleMetronome":["KeyM"],"toggleGuide":["KeyG"],"fullscreen":["KeyF"],"openSettings":["Comma"],"exit":["Escape"]},"limits":null,"setup":{"deviceId":"keyboard-tkl","gripId":"typing","source":"keyboard","actions":{"1":"KeyU","2":"KeyI","3":"KeyJ","4":"KeyK","up":"KeyW","down":"KeyS","left":"KeyA","right":"KeyD"},"fingers":{"KeyU":"right-index","KeyI":"right-middle","KeyJ":"right-index","KeyK":"right-middle","KeyW":"left-middle","KeyS":"left-middle","KeyA":"left-ring","KeyD":"left-index"}},"id":"my1k3u00-1ok","at":1798116446880,"gridOffsetMs":5.766666666759647,"events":[{"id":0,"t":0,"input":"back","isDown":true,"code":"KeyA"},{"id":1,"t":53.799999999813735,"input":"back","isDown":false,"code":"KeyA"},{"id":2,"t":104,"input":"back","isDown":true,"code":"KeyA"},{"id":3,"t":277.5999999998603,"input":"down","isDown":true,"code":"KeyS"},{"id":4,"t":327.29999999981374,"input":"down","isDown":false,"code":"KeyS"},{"id":5,"t":356.19999999995343,"input":"fwd","isDown":true,"code":"KeyD"},{"id":6,"t":407.0999999998603,"input":"fwd","isDown":false,"code":"KeyD"},{"id":7,"t":542.5,"input":"down","isDown":true,"code":"KeyS"},{"id":8,"t":590.6999999999534,"input":"down","isDown":false,"code":"KeyS"},{"id":9,"t":619.1999999999534,"input":"fwd","isDown":true,"code":"KeyD"},{"id":10,"t":668.5,"input":"fwd","isDown":false,"code":"KeyD"},{"id":11,"t":805.8999999999069,"input":"down","isDown":true,"code":"KeyS"},{"id":12,"t":880.1999999999534,"input":"fwd","isDown":true,"code":"KeyD"},{"id":13,"t":936.0999999998603,"input":"fwd","isDown":false,"code":"KeyD"},{"id":14,"t":1079.2999999998137,"input":"down","isDown":false,"code":"KeyS"},{"id":15,"t":1087.7999999998137,"input":"back","isDown":false,"code":"KeyA"}],"marks":[{"t":407.0999999998603,"type":"rep","result":{"isOk":true,"verdict":"correct","segments":[{"mask":4,"frames":3,"ms":53.799999999813735,"min":1,"max":12,"ideal":4,"off":0},{"mask":0,"frames":3,"ms":50.200000000186265,"min":1,"max":10,"ideal":3,"off":0},{"mask":4,"frames":11,"ms":173.5999999998603,"min":10,"max":12,"ideal":11,"off":0},{"mask":6,"frames":2,"ms":49.699999999953434,"min":1,"max":5,"ideal":2,"off":0},{"mask":4,"frames":2,"ms":28.9000000001397,"min":1,"max":5,"ideal":2,"off":0},{"mask":12,"frames":3,"ms":50.89999999990687,"min":1,"max":5,"ideal":2,"off":0}],"t":2587.5,"startT":2180.4000000001397,"frames":24,"routeId":"socd","cancelFrame":12,"distance":0.44776952903895145}},{"t":668.5,"type":"rep","result":{"isOk":true,"verdict":"correct","segments":[{"mask":4,"frames":8,"ms":135.4000000001397,"min":10,"max":12,"ideal":11,"off":-2},{"mask":6,"frames":3,"ms":48.199999999953434,"min":1,"max":5,"ideal":2,"off":0},{"mask":4,"frames":2,"ms":28.5,"min":1,"max":5,"ideal":2,"off":0},{"mask":12,"frames":3,"ms":49.300000000046566,"min":1,"max":5,"ideal":2,"off":0}],"t":2848.9000000001397,"startT":2587.5,"frames":16,"routeId":"socd","cancelFrame":9,"distance":0.35389503439744274}},{"t":880.1999999999534,"type":"mistake","result":{"isOk":false,"verdict":"miss","segments":[{"mask":4,"frames":8,"ms":137.39999999990687,"min":10,"max":12,"ideal":11,"off":-2}],"t":3060.600000000093,"startT":2848.9000000001397,"frames":13,"mistake":{"code":"overlap","category":"order","t":3060.600000000093,"frame":13,"stepIndex":4,"input":"fwd","isDown":true,"expectedPress":[],"expectedRelease":["down"],"expectedMask":4,"expectedDir":"b","actualDir":"d","heldBefore":6,"heldAfter":14,"previousInput":{"input":"fwd","isDown":true}},"routeId":"socd"}}],"durationMs":1537.7999999998137,"startX":-1.4570569278463066,"isFavourite":false}]
+[
+  {
+    "techniqueId": "kbd",
+    "technique": {
+      "id": "kbd",
+      "name": "Korean backdash",
+      "abbr": "KBD",
+      "category": "backdash",
+      "difficulty": 3,
+      "sources": ["wavuCancel", "mishimaryuBackdash", "junkfood"],
+      "confidence": "verified",
+      "purpose": "Chain backdashes faster than one can recover, to leave range while staying safe.",
+      "routes": [
+        {
+          "id": "socd",
+          "name": "Keep back held",
+          "text": "b@4(1-12)<20 n@3(1-10)<20 b@11(10-12) | db@2(1-5) b@2(1-5) bf@2(1-5) b@11(10-12)",
+          "anchor": "back",
+          "needsNeutralSocd": true,
+          "note": "For keyboards and button boxes. Back stays down the whole time. Tap down, then tap forward. Back plus forward reads as neutral.",
+          "confidence": "verified",
+          "opening": [
+            { "mask": 4, "ideal": 4, "min": 1, "max": 12, "limit": 20 },
+            { "mask": 0, "ideal": 3, "min": 1, "max": 10, "limit": 20 },
+            { "mask": 4, "ideal": 11, "min": 10, "max": 12 }
+          ],
+          "loop": [
+            { "mask": 6, "ideal": 2, "min": 1, "max": 5 },
+            { "mask": 4, "ideal": 2, "min": 1, "max": 5 },
+            { "mask": 12, "ideal": 2, "min": 1, "max": 5 },
+            { "mask": 4, "ideal": 11, "min": 10, "max": 12 }
+          ]
+        },
+        {
+          "id": "trad",
+          "name": "Release back",
+          "text": "b@4(1-12)<20 n@3(1-10)<20 b@11(10-12) | db@2(1-5) b@2(1-5) n@2(1-5) b@11(10-12)",
+          "note": "The traditional way, for a d-pad, a stick or any keyboard. Letting go and pressing back again gives the next backdash.",
+          "mistakes": [
+            "Holding back the whole time. Without a neutral there is no next backdash.",
+            "Lifting straight from down-back. Go through back first.",
+            "Cancelling before the backdash has travelled."
+          ],
+          "tips": [
+            "Let go of back once in every round: down-back, back, let go, back again.",
+            "Let the dash slide first. Then do the rest in one quick motion."
+          ],
+          "confidence": "verified",
+          "opening": [
+            { "mask": 4, "ideal": 4, "min": 1, "max": 12, "limit": 20 },
+            { "mask": 0, "ideal": 3, "min": 1, "max": 10, "limit": 20 },
+            { "mask": 4, "ideal": 11, "min": 10, "max": 12 }
+          ],
+          "loop": [
+            { "mask": 6, "ideal": 2, "min": 1, "max": 5 },
+            { "mask": 4, "ideal": 2, "min": 1, "max": 5 },
+            { "mask": 0, "ideal": 2, "min": 1, "max": 5 },
+            { "mask": 4, "ideal": 11, "min": 10, "max": 12 }
+          ]
+        },
+        {
+          "id": "step",
+          "name": "Up cancel",
+          "text": "b@4(1-12)<20 n@3(1-10)<20 b@11(10-12) | u@2(1-5) n@2(1-5) b@3(1-8) n@2(1-6) b@11(10-12)",
+          "note": "Cancels with a sidestep. Slower, and it drops your guard during the step, so Wavu Wiki does not recommend it.",
+          "confidence": "verified",
+          "opening": [
+            { "mask": 4, "ideal": 4, "min": 1, "max": 12, "limit": 20 },
+            { "mask": 0, "ideal": 3, "min": 1, "max": 10, "limit": 20 },
+            { "mask": 4, "ideal": 11, "min": 10, "max": 12 }
+          ],
+          "loop": [
+            { "mask": 1, "ideal": 2, "min": 1, "max": 5 },
+            { "mask": 0, "ideal": 2, "min": 1, "max": 5 },
+            { "mask": 4, "ideal": 3, "min": 1, "max": 8 },
+            { "mask": 0, "ideal": 2, "min": 1, "max": 6 },
+            { "mask": 4, "ideal": 11, "min": 10, "max": 12 }
+          ]
+        }
+      ],
+      "mistakes": [
+        "Letting go of back, which ends the chain.",
+        "Down and forward overlapping.",
+        "Cancelling before the backdash has travelled."
+      ],
+      "tips": [
+        "Back never moves. Down and forward never overlap.",
+        "Let the dash slide, then do the three quick inputs together."
+      ],
+      "characters": [
+        "kazuya",
+        "reina",
+        "devilJin",
+        "jin",
+        "heihachi",
+        "generic"
+      ]
+    },
+    "routeId": "socd",
+    "character": "kazuya",
+    "side": "p1",
+    "mode": "rhythm",
+    "isTimed": false,
+    "speed": 0.6,
+    "tolerance": 2,
+    "overlapMs": 35,
+    "shouldRetryStep": false,
+    "socd": "neutral",
+    "bindings": {
+      "1": ["KeyU"],
+      "2": ["KeyI"],
+      "3": ["KeyJ"],
+      "4": ["KeyK"],
+      "up": ["KeyW"],
+      "left": ["KeyA"],
+      "down": ["KeyS"],
+      "right": ["KeyD"],
+      "1+2": [],
+      "3+4": [],
+      "1+3": [],
+      "2+4": [],
+      "1+4": [],
+      "2+3": [],
+      "1+2+3": [],
+      "1+2+4": [],
+      "1+3+4": [],
+      "2+3+4": [],
+      "1+2+3+4": [],
+      "heat": [],
+      "rage": [],
+      "toggleRun": ["Space"],
+      "restart": ["KeyR"],
+      "resetPosition": ["Backspace"],
+      "switchSide": ["Tab"],
+      "toggleTiming": ["KeyT"],
+      "replayLast": ["KeyP"],
+      "replayPause": ["Space"],
+      "prevInput": ["ArrowLeft"],
+      "nextInput": ["ArrowRight"],
+      "prevFrame": ["Shift+ArrowLeft"],
+      "nextFrame": ["Shift+ArrowRight"],
+      "replayStart": ["Home"],
+      "replayEnd": ["End"],
+      "toggleMetronome": ["KeyM"],
+      "toggleGuide": ["KeyG"],
+      "fullscreen": ["KeyF"],
+      "openSettings": ["Comma"],
+      "exit": ["Escape"]
+    },
+    "limits": null,
+    "setup": {
+      "deviceId": "keyboard-tkl",
+      "gripId": "typing",
+      "source": "keyboard",
+      "actions": {
+        "1": "KeyU",
+        "2": "KeyI",
+        "3": "KeyJ",
+        "4": "KeyK",
+        "up": "KeyW",
+        "down": "KeyS",
+        "left": "KeyA",
+        "right": "KeyD"
+      },
+      "fingers": {
+        "KeyU": "right-index",
+        "KeyI": "right-middle",
+        "KeyJ": "right-index",
+        "KeyK": "right-middle",
+        "KeyW": "left-middle",
+        "KeyS": "left-middle",
+        "KeyA": "left-ring",
+        "KeyD": "left-index"
+      }
+    },
+    "id": "my1k3syp-h4",
+    "at": 1798116445537,
+    "gridOffsetMs": 7.733333333240125,
+    "events": [
+      { "id": 0, "t": 0, "input": "back", "isDown": true, "code": "KeyA" },
+      {
+        "id": 1,
+        "t": 101.4000000001397,
+        "input": "back",
+        "isDown": false,
+        "code": "KeyA"
+      },
+      {
+        "id": 2,
+        "t": 155.70000000018626,
+        "input": "back",
+        "isDown": true,
+        "code": "KeyA"
+      },
+      {
+        "id": 3,
+        "t": 330.9000000001397,
+        "input": "down",
+        "isDown": true,
+        "code": "KeyS"
+      },
+      {
+        "id": 4,
+        "t": 382.30000000004657,
+        "input": "down",
+        "isDown": false,
+        "code": "KeyS"
+      },
+      {
+        "id": 5,
+        "t": 415.30000000004657,
+        "input": "fwd",
+        "isDown": true,
+        "code": "KeyD"
+      },
+      { "id": 6, "t": 469, "input": "fwd", "isDown": false, "code": "KeyD" },
+      { "id": 7, "t": 616.5, "input": "down", "isDown": true, "code": "KeyS" },
+      { "id": 8, "t": 667, "input": "down", "isDown": false, "code": "KeyS" },
+      {
+        "id": 9,
+        "t": 698.6000000000931,
+        "input": "fwd",
+        "isDown": true,
+        "code": "KeyD"
+      },
+      { "id": 10, "t": 752, "input": "fwd", "isDown": false, "code": "KeyD" },
+      { "id": 11, "t": 890.5, "input": "down", "isDown": true, "code": "KeyS" },
+      { "id": 12, "t": 939, "input": "down", "isDown": false, "code": "KeyS" },
+      { "id": 13, "t": 967.5, "input": "fwd", "isDown": true, "code": "KeyD" },
+      {
+        "id": 14,
+        "t": 1019.4000000001397,
+        "input": "fwd",
+        "isDown": false,
+        "code": "KeyD"
+      },
+      {
+        "id": 15,
+        "t": 1158.4000000001397,
+        "input": "back",
+        "isDown": false,
+        "code": "KeyA"
+      }
+    ],
+    "marks": [
+      {
+        "t": 469,
+        "type": "rep",
+        "result": {
+          "isOk": true,
+          "verdict": "correct",
+          "segments": [
+            {
+              "mask": 4,
+              "frames": 6,
+              "ms": 101.4000000001397,
+              "min": 1,
+              "max": 12,
+              "ideal": 4,
+              "off": 0
+            },
+            {
+              "mask": 0,
+              "frames": 3,
+              "ms": 54.300000000046566,
+              "min": 1,
+              "max": 10,
+              "ideal": 3,
+              "off": 0
+            },
+            {
+              "mask": 4,
+              "frames": 11,
+              "ms": 175.19999999995343,
+              "min": 10,
+              "max": 12,
+              "ideal": 11,
+              "off": 0
+            },
+            {
+              "mask": 6,
+              "frames": 3,
+              "ms": 51.39999999990687,
+              "min": 1,
+              "max": 5,
+              "ideal": 2,
+              "off": 0
+            },
+            {
+              "mask": 4,
+              "frames": 2,
+              "ms": 33,
+              "min": 1,
+              "max": 5,
+              "ideal": 2,
+              "off": 0
+            },
+            {
+              "mask": 12,
+              "frames": 3,
+              "ms": 53.699999999953434,
+              "min": 1,
+              "max": 5,
+              "ideal": 2,
+              "off": 0
+            }
+          ],
+          "t": 1084.6999999999534,
+          "startT": 615.6999999999534,
+          "frames": 28,
+          "routeId": "socd",
+          "cancelFrame": 12,
+          "distance": 0.44776952903895145
+        }
+      },
+      {
+        "t": 752,
+        "type": "rep",
+        "result": {
+          "isOk": true,
+          "verdict": "correct",
+          "segments": [
+            {
+              "mask": 4,
+              "frames": 9,
+              "ms": 147.5,
+              "min": 10,
+              "max": 12,
+              "ideal": 11,
+              "off": -1
+            },
+            {
+              "mask": 6,
+              "frames": 3,
+              "ms": 50.5,
+              "min": 1,
+              "max": 5,
+              "ideal": 2,
+              "off": 0
+            },
+            {
+              "mask": 4,
+              "frames": 2,
+              "ms": 31.600000000093132,
+              "min": 1,
+              "max": 5,
+              "ideal": 2,
+              "off": 0
+            },
+            {
+              "mask": 12,
+              "frames": 3,
+              "ms": 53.39999999990687,
+              "min": 1,
+              "max": 5,
+              "ideal": 2,
+              "off": 0
+            }
+          ],
+          "t": 1367.6999999999534,
+          "startT": 1084.6999999999534,
+          "frames": 17,
+          "routeId": "socd",
+          "cancelFrame": 10,
+          "distance": 0.38746584547968643
+        }
+      },
+      {
+        "t": 1019.4000000001397,
+        "type": "rep",
+        "result": {
+          "isOk": true,
+          "verdict": "correct",
+          "segments": [
+            {
+              "mask": 4,
+              "frames": 8,
+              "ms": 138.5,
+              "min": 10,
+              "max": 12,
+              "ideal": 11,
+              "off": -2
+            },
+            {
+              "mask": 6,
+              "frames": 3,
+              "ms": 48.5,
+              "min": 1,
+              "max": 5,
+              "ideal": 2,
+              "off": 0
+            },
+            {
+              "mask": 4,
+              "frames": 2,
+              "ms": 28.5,
+              "min": 1,
+              "max": 5,
+              "ideal": 2,
+              "off": 0
+            },
+            {
+              "mask": 12,
+              "frames": 3,
+              "ms": 51.9000000001397,
+              "min": 1,
+              "max": 5,
+              "ideal": 2,
+              "off": 0
+            }
+          ],
+          "t": 1635.1000000000931,
+          "startT": 1367.6999999999534,
+          "frames": 16,
+          "routeId": "socd",
+          "cancelFrame": 9,
+          "distance": 0.35389503439744274
+        }
+      }
+    ],
+    "durationMs": 1608.4000000001397,
+    "startX": 0,
+    "isFavourite": false
+  },
+  {
+    "techniqueId": "kbd",
+    "technique": {
+      "id": "kbd",
+      "name": "Korean backdash",
+      "abbr": "KBD",
+      "category": "backdash",
+      "difficulty": 3,
+      "sources": ["wavuCancel", "mishimaryuBackdash", "junkfood"],
+      "confidence": "verified",
+      "purpose": "Chain backdashes faster than one can recover, to leave range while staying safe.",
+      "routes": [
+        {
+          "id": "socd",
+          "name": "Keep back held",
+          "text": "b@4(1-12)<20 n@3(1-10)<20 b@11(10-12) | db@2(1-5) b@2(1-5) bf@2(1-5) b@11(10-12)",
+          "anchor": "back",
+          "needsNeutralSocd": true,
+          "note": "For keyboards and button boxes. Back stays down the whole time. Tap down, then tap forward. Back plus forward reads as neutral.",
+          "confidence": "verified",
+          "opening": [
+            { "mask": 4, "ideal": 4, "min": 1, "max": 12, "limit": 20 },
+            { "mask": 0, "ideal": 3, "min": 1, "max": 10, "limit": 20 },
+            { "mask": 4, "ideal": 11, "min": 10, "max": 12 }
+          ],
+          "loop": [
+            { "mask": 6, "ideal": 2, "min": 1, "max": 5 },
+            { "mask": 4, "ideal": 2, "min": 1, "max": 5 },
+            { "mask": 12, "ideal": 2, "min": 1, "max": 5 },
+            { "mask": 4, "ideal": 11, "min": 10, "max": 12 }
+          ]
+        },
+        {
+          "id": "trad",
+          "name": "Release back",
+          "text": "b@4(1-12)<20 n@3(1-10)<20 b@11(10-12) | db@2(1-5) b@2(1-5) n@2(1-5) b@11(10-12)",
+          "note": "The traditional way, for a d-pad, a stick or any keyboard. Letting go and pressing back again gives the next backdash.",
+          "mistakes": [
+            "Holding back the whole time. Without a neutral there is no next backdash.",
+            "Lifting straight from down-back. Go through back first.",
+            "Cancelling before the backdash has travelled."
+          ],
+          "tips": [
+            "Let go of back once in every round: down-back, back, let go, back again.",
+            "Let the dash slide first. Then do the rest in one quick motion."
+          ],
+          "confidence": "verified",
+          "opening": [
+            { "mask": 4, "ideal": 4, "min": 1, "max": 12, "limit": 20 },
+            { "mask": 0, "ideal": 3, "min": 1, "max": 10, "limit": 20 },
+            { "mask": 4, "ideal": 11, "min": 10, "max": 12 }
+          ],
+          "loop": [
+            { "mask": 6, "ideal": 2, "min": 1, "max": 5 },
+            { "mask": 4, "ideal": 2, "min": 1, "max": 5 },
+            { "mask": 0, "ideal": 2, "min": 1, "max": 5 },
+            { "mask": 4, "ideal": 11, "min": 10, "max": 12 }
+          ]
+        },
+        {
+          "id": "step",
+          "name": "Up cancel",
+          "text": "b@4(1-12)<20 n@3(1-10)<20 b@11(10-12) | u@2(1-5) n@2(1-5) b@3(1-8) n@2(1-6) b@11(10-12)",
+          "note": "Cancels with a sidestep. Slower, and it drops your guard during the step, so Wavu Wiki does not recommend it.",
+          "confidence": "verified",
+          "opening": [
+            { "mask": 4, "ideal": 4, "min": 1, "max": 12, "limit": 20 },
+            { "mask": 0, "ideal": 3, "min": 1, "max": 10, "limit": 20 },
+            { "mask": 4, "ideal": 11, "min": 10, "max": 12 }
+          ],
+          "loop": [
+            { "mask": 1, "ideal": 2, "min": 1, "max": 5 },
+            { "mask": 0, "ideal": 2, "min": 1, "max": 5 },
+            { "mask": 4, "ideal": 3, "min": 1, "max": 8 },
+            { "mask": 0, "ideal": 2, "min": 1, "max": 6 },
+            { "mask": 4, "ideal": 11, "min": 10, "max": 12 }
+          ]
+        }
+      ],
+      "mistakes": [
+        "Letting go of back, which ends the chain.",
+        "Down and forward overlapping.",
+        "Cancelling before the backdash has travelled."
+      ],
+      "tips": [
+        "Back never moves. Down and forward never overlap.",
+        "Let the dash slide, then do the three quick inputs together."
+      ],
+      "characters": [
+        "kazuya",
+        "reina",
+        "devilJin",
+        "jin",
+        "heihachi",
+        "generic"
+      ]
+    },
+    "routeId": "socd",
+    "character": "kazuya",
+    "side": "p1",
+    "mode": "rhythm",
+    "isTimed": false,
+    "speed": 0.6,
+    "tolerance": 2,
+    "overlapMs": 35,
+    "shouldRetryStep": false,
+    "socd": "neutral",
+    "bindings": {
+      "1": ["KeyU"],
+      "2": ["KeyI"],
+      "3": ["KeyJ"],
+      "4": ["KeyK"],
+      "up": ["KeyW"],
+      "left": ["KeyA"],
+      "down": ["KeyS"],
+      "right": ["KeyD"],
+      "1+2": [],
+      "3+4": [],
+      "1+3": [],
+      "2+4": [],
+      "1+4": [],
+      "2+3": [],
+      "1+2+3": [],
+      "1+2+4": [],
+      "1+3+4": [],
+      "2+3+4": [],
+      "1+2+3+4": [],
+      "heat": [],
+      "rage": [],
+      "toggleRun": ["Space"],
+      "restart": ["KeyR"],
+      "resetPosition": ["Backspace"],
+      "switchSide": ["Tab"],
+      "toggleTiming": ["KeyT"],
+      "replayLast": ["KeyP"],
+      "replayPause": ["Space"],
+      "prevInput": ["ArrowLeft"],
+      "nextInput": ["ArrowRight"],
+      "prevFrame": ["Shift+ArrowLeft"],
+      "nextFrame": ["Shift+ArrowRight"],
+      "replayStart": ["Home"],
+      "replayEnd": ["End"],
+      "toggleMetronome": ["KeyM"],
+      "toggleGuide": ["KeyG"],
+      "fullscreen": ["KeyF"],
+      "openSettings": ["Comma"],
+      "exit": ["Escape"]
+    },
+    "limits": null,
+    "setup": {
+      "deviceId": "keyboard-tkl",
+      "gripId": "typing",
+      "source": "keyboard",
+      "actions": {
+        "1": "KeyU",
+        "2": "KeyI",
+        "3": "KeyJ",
+        "4": "KeyK",
+        "up": "KeyW",
+        "down": "KeyS",
+        "left": "KeyA",
+        "right": "KeyD"
+      },
+      "fingers": {
+        "KeyU": "right-index",
+        "KeyI": "right-middle",
+        "KeyJ": "right-index",
+        "KeyK": "right-middle",
+        "KeyW": "left-middle",
+        "KeyS": "left-middle",
+        "KeyA": "left-ring",
+        "KeyD": "left-index"
+      }
+    },
+    "id": "my1k3u00-1ok",
+    "at": 1798116446880,
+    "gridOffsetMs": 5.766666666759647,
+    "events": [
+      { "id": 0, "t": 0, "input": "back", "isDown": true, "code": "KeyA" },
+      {
+        "id": 1,
+        "t": 53.799999999813735,
+        "input": "back",
+        "isDown": false,
+        "code": "KeyA"
+      },
+      { "id": 2, "t": 104, "input": "back", "isDown": true, "code": "KeyA" },
+      {
+        "id": 3,
+        "t": 277.5999999998603,
+        "input": "down",
+        "isDown": true,
+        "code": "KeyS"
+      },
+      {
+        "id": 4,
+        "t": 327.29999999981374,
+        "input": "down",
+        "isDown": false,
+        "code": "KeyS"
+      },
+      {
+        "id": 5,
+        "t": 356.19999999995343,
+        "input": "fwd",
+        "isDown": true,
+        "code": "KeyD"
+      },
+      {
+        "id": 6,
+        "t": 407.0999999998603,
+        "input": "fwd",
+        "isDown": false,
+        "code": "KeyD"
+      },
+      { "id": 7, "t": 542.5, "input": "down", "isDown": true, "code": "KeyS" },
+      {
+        "id": 8,
+        "t": 590.6999999999534,
+        "input": "down",
+        "isDown": false,
+        "code": "KeyS"
+      },
+      {
+        "id": 9,
+        "t": 619.1999999999534,
+        "input": "fwd",
+        "isDown": true,
+        "code": "KeyD"
+      },
+      { "id": 10, "t": 668.5, "input": "fwd", "isDown": false, "code": "KeyD" },
+      {
+        "id": 11,
+        "t": 805.8999999999069,
+        "input": "down",
+        "isDown": true,
+        "code": "KeyS"
+      },
+      {
+        "id": 12,
+        "t": 880.1999999999534,
+        "input": "fwd",
+        "isDown": true,
+        "code": "KeyD"
+      },
+      {
+        "id": 13,
+        "t": 936.0999999998603,
+        "input": "fwd",
+        "isDown": false,
+        "code": "KeyD"
+      },
+      {
+        "id": 14,
+        "t": 1079.2999999998137,
+        "input": "down",
+        "isDown": false,
+        "code": "KeyS"
+      },
+      {
+        "id": 15,
+        "t": 1087.7999999998137,
+        "input": "back",
+        "isDown": false,
+        "code": "KeyA"
+      }
+    ],
+    "marks": [
+      {
+        "t": 407.0999999998603,
+        "type": "rep",
+        "result": {
+          "isOk": true,
+          "verdict": "correct",
+          "segments": [
+            {
+              "mask": 4,
+              "frames": 3,
+              "ms": 53.799999999813735,
+              "min": 1,
+              "max": 12,
+              "ideal": 4,
+              "off": 0
+            },
+            {
+              "mask": 0,
+              "frames": 3,
+              "ms": 50.200000000186265,
+              "min": 1,
+              "max": 10,
+              "ideal": 3,
+              "off": 0
+            },
+            {
+              "mask": 4,
+              "frames": 11,
+              "ms": 173.5999999998603,
+              "min": 10,
+              "max": 12,
+              "ideal": 11,
+              "off": 0
+            },
+            {
+              "mask": 6,
+              "frames": 2,
+              "ms": 49.699999999953434,
+              "min": 1,
+              "max": 5,
+              "ideal": 2,
+              "off": 0
+            },
+            {
+              "mask": 4,
+              "frames": 2,
+              "ms": 28.9000000001397,
+              "min": 1,
+              "max": 5,
+              "ideal": 2,
+              "off": 0
+            },
+            {
+              "mask": 12,
+              "frames": 3,
+              "ms": 50.89999999990687,
+              "min": 1,
+              "max": 5,
+              "ideal": 2,
+              "off": 0
+            }
+          ],
+          "t": 2587.5,
+          "startT": 2180.4000000001397,
+          "frames": 24,
+          "routeId": "socd",
+          "cancelFrame": 12,
+          "distance": 0.44776952903895145
+        }
+      },
+      {
+        "t": 668.5,
+        "type": "rep",
+        "result": {
+          "isOk": true,
+          "verdict": "correct",
+          "segments": [
+            {
+              "mask": 4,
+              "frames": 8,
+              "ms": 135.4000000001397,
+              "min": 10,
+              "max": 12,
+              "ideal": 11,
+              "off": -2
+            },
+            {
+              "mask": 6,
+              "frames": 3,
+              "ms": 48.199999999953434,
+              "min": 1,
+              "max": 5,
+              "ideal": 2,
+              "off": 0
+            },
+            {
+              "mask": 4,
+              "frames": 2,
+              "ms": 28.5,
+              "min": 1,
+              "max": 5,
+              "ideal": 2,
+              "off": 0
+            },
+            {
+              "mask": 12,
+              "frames": 3,
+              "ms": 49.300000000046566,
+              "min": 1,
+              "max": 5,
+              "ideal": 2,
+              "off": 0
+            }
+          ],
+          "t": 2848.9000000001397,
+          "startT": 2587.5,
+          "frames": 16,
+          "routeId": "socd",
+          "cancelFrame": 9,
+          "distance": 0.35389503439744274
+        }
+      },
+      {
+        "t": 880.1999999999534,
+        "type": "mistake",
+        "result": {
+          "isOk": false,
+          "verdict": "miss",
+          "segments": [
+            {
+              "mask": 4,
+              "frames": 8,
+              "ms": 137.39999999990687,
+              "min": 10,
+              "max": 12,
+              "ideal": 11,
+              "off": -2
+            }
+          ],
+          "t": 3060.600000000093,
+          "startT": 2848.9000000001397,
+          "frames": 13,
+          "mistake": {
+            "code": "overlap",
+            "category": "order",
+            "t": 3060.600000000093,
+            "frame": 13,
+            "stepIndex": 4,
+            "input": "fwd",
+            "isDown": true,
+            "expectedPress": [],
+            "expectedRelease": ["down"],
+            "expectedMask": 4,
+            "expectedDir": "b",
+            "actualDir": "d",
+            "heldBefore": 6,
+            "heldAfter": 14,
+            "previousInput": { "input": "fwd", "isDown": true }
+          },
+          "routeId": "socd"
+        }
+      }
+    ],
+    "durationMs": 1537.7999999998137,
+    "startX": -1.4570569278463066,
+    "isFavourite": false
+  }
+]

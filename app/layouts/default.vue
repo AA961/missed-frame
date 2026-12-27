@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import NavBar from '@/components/shell/NavBar.vue'
+import NavBar from "@/components/shell/NavBar.vue";
 </script>
 
 <template>
@@ -11,5 +11,9 @@ import NavBar from '@/components/shell/NavBar.vue'
 </template>
 
 <style scoped>
-.top { position: sticky; top: 0; z-index: 5; }
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
 </style>

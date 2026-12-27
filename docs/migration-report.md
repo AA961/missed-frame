@@ -10,37 +10,37 @@ One thing got slower: a cold start of the Practice page takes about 0.1 seconds 
 
 ### Status of each feature
 
-| Feature | Status | How it was checked |
-| --- | --- | --- |
-| Practice, recognition, timing, goals | Passed | Original unit and browser tests, plus 1,446 identical engine runs |
-| Bindings, layouts, key test | Passed | Original browser tests |
-| Replays, export and import | Passed | Original tests, plus recordings made with the original app |
-| Controller Lab, all seven modes | Passed | Original browser tests |
-| 3D fighters, hands and controllers | Passed | Browser tests with software drawing, and by eye next to the original |
-| Flat drawing without WebGL | Passed | Browser test with WebGL switched off |
-| Graphics speed on a real graphics card | Partially verified | This machine has none. Measured with software drawing only |
-| Challenges, sessions, analytics | Passed | Original browser tests |
-| Settings, themes, saved data | Passed | Data of the original app opened in the new one |
-| Full screen and focus mode | Passed | Original browser tests |
-| Keyboard | Passed | Real key events from the browser driver |
-| Controllers | **Requires physical hardware verification** | Simulated PlayStation, Xbox and unknown pads passed. No real controller was connected |
-| Sound and metronome | Partially verified | Code unchanged, one audio context, same sound order in the engine runs. Nobody listened to it |
-| Offline use and updates | Passed | Server stopped and network off |
-| Single HTML file | Passed | Original browser tests |
-| Public pages, search engine data | Passed | Integration tests on the built server |
-| Netlify | Partially verified | The build and its function were run here. Nothing was published |
-| Windows, macOS | Blocked by environment | Built and tested on Linux. The code uses no fixed paths |
-| Installing as an app | Partially verified | Manifest and worker are in place. The install button was not pressed |
+| Feature                                | Status                                      | How it was checked                                                                            |
+| -------------------------------------- | ------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Practice, recognition, timing, goals   | Passed                                      | Original unit and browser tests, plus 1,446 identical engine runs                             |
+| Bindings, layouts, key test            | Passed                                      | Original browser tests                                                                        |
+| Replays, export and import             | Passed                                      | Original tests, plus recordings made with the original app                                    |
+| Controller Lab, all seven modes        | Passed                                      | Original browser tests                                                                        |
+| 3D fighters, hands and controllers     | Passed                                      | Browser tests with software drawing, and by eye next to the original                          |
+| Flat drawing without WebGL             | Passed                                      | Browser test with WebGL switched off                                                          |
+| Graphics speed on a real graphics card | Partially verified                          | This machine has none. Measured with software drawing only                                    |
+| Challenges, sessions, analytics        | Passed                                      | Original browser tests                                                                        |
+| Settings, themes, saved data           | Passed                                      | Data of the original app opened in the new one                                                |
+| Full screen and focus mode             | Passed                                      | Original browser tests                                                                        |
+| Keyboard                               | Passed                                      | Real key events from the browser driver                                                       |
+| Controllers                            | **Requires physical hardware verification** | Simulated PlayStation, Xbox and unknown pads passed. No real controller was connected         |
+| Sound and metronome                    | Partially verified                          | Code unchanged, one audio context, same sound order in the engine runs. Nobody listened to it |
+| Offline use and updates                | Passed                                      | Server stopped and network off                                                                |
+| Single HTML file                       | Passed                                      | Original browser tests                                                                        |
+| Public pages, search engine data       | Passed                                      | Integration tests on the built server                                                         |
+| Netlify                                | Partially verified                          | The build and its function were run here. Nothing was published                               |
+| Windows, macOS                         | Blocked by environment                      | Built and tested on Linux. The code uses no fixed paths                                       |
+| Installing as an app                   | Partially verified                          | Manifest and worker are in place. The install button was not pressed                          |
 
 ## 2. Before and after
 
-| | Vue + Vite | Nuxt |
-| --- | --- | --- |
-| Navigation | One value in memory | File-based routes, one router |
-| Pages for search engines | None | 77 addresses with full text |
-| `App.vue` | Pages, keys, clock, sound, dialogs | `TrainingRuntime.vue` runs the trainer, layouts frame the page, pages show it |
-| Trainer | Lives as long as the app | The same, beside the pages |
-| Builds | Website and single file from one Vite config | Nuxt for the website, a small Vite config for the single file |
+|                          | Vue + Vite                                   | Nuxt                                                                          |
+| ------------------------ | -------------------------------------------- | ----------------------------------------------------------------------------- |
+| Navigation               | One value in memory                          | File-based routes, one router                                                 |
+| Pages for search engines | None                                         | 77 addresses with full text                                                   |
+| `App.vue`                | Pages, keys, clock, sound, dialogs           | `TrainingRuntime.vue` runs the trainer, layouts frame the page, pages show it |
+| Trainer                  | Lives as long as the app                     | The same, beside the pages                                                    |
+| Builds                   | Website and single file from one Vite config | Nuxt for the website, a small Vite config for the single file                 |
 
 ## 3 and 4. Versions and compatibility
 
@@ -74,13 +74,13 @@ Against the tag `vue-baseline`: 64 files added, 212 moved (192 of them without a
 
 ## 7. Routes
 
-| Address | Rendering |
-| --- | --- |
-| `/`, `/techniques`, `/characters`, `/mechanics` | Written at build time |
-| `/techniques/…`, `/characters/…` | Known ones written at build time. Others go to the server: a 301 for short names, a real 404 for unknown ones |
-| `/practice`, `/controller-lab`, `/challenges` | Browser only, from a finished empty shell |
-| `/replays`, `/analytics`, `/settings` | The same, with `noindex` |
-| `/robots.txt`, `/sitemap.xml` | Server |
+| Address                                         | Rendering                                                                                                     |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `/`, `/techniques`, `/characters`, `/mechanics` | Written at build time                                                                                         |
+| `/techniques/…`, `/characters/…`                | Known ones written at build time. Others go to the server: a 301 for short names, a real 404 for unknown ones |
+| `/practice`, `/controller-lab`, `/challenges`   | Browser only, from a finished empty shell                                                                     |
+| `/replays`, `/analytics`, `/settings`           | The same, with `noindex`                                                                                      |
+| `/robots.txt`, `/sitemap.xml`                   | Server                                                                                                        |
 
 `/techniques` is both: the plain list comes from the server, and the full library with your own drills takes over once the trainer runs.
 
@@ -125,22 +125,22 @@ The worker stores 180 files. Every page was opened after stopping the server and
 
 ## 16. Automated tests
 
-| Check | Before | After |
-| --- | --- | --- |
-| Unit tests | 755 of 755 | 772 of 772 (the same 755 and 17 new) |
-| Integration tests on the built server | none | 15 of 15 |
-| Type check | Pass | Pass |
-| Lint | none | Pass |
-| Clean `npm ci` and both builds | Pass | Pass |
-| Netlify build | none | Pass, not published |
+| Check                                 | Before     | After                                |
+| ------------------------------------- | ---------- | ------------------------------------ |
+| Unit tests                            | 755 of 755 | 772 of 772 (the same 755 and 17 new) |
+| Integration tests on the built server | none       | 15 of 15                             |
+| Type check                            | Pass       | Pass                                 |
+| Lint                                  | none       | Pass                                 |
+| Clean `npm ci` and both builds        | Pass       | Pass                                 |
+| Netlify build                         | none       | Pass, not published                  |
 
 ## 17. Browser tests
 
-| Suite | Passed | Failed |
-| --- | --- | --- |
-| Original suite on the website | 362 | 0 |
-| Original suite on the single file | 359 | 0 |
-| New tests for the website | 115 | 0 |
+| Suite                             | Passed | Failed |
+| --------------------------------- | ------ | ------ |
+| Original suite on the website     | 362    | 0      |
+| Original suite on the single file | 359    | 0      |
+| New tests for the website         | 115    | 0      |
 
 Two of these needed a second run. The last click in the Controller Lab part ran out of its 8 seconds while three groups ran at once: with several controllers in 3D, this machine draws 2 frames per second, in the original as well. That click may now take 30 seconds. One new check read the page before it had changed, which was a mistake in the test. Both parts then passed.
 
@@ -152,22 +152,22 @@ New parts: pages, routes, links, listeners, legacy data, exchange between both b
 
 Measured by turns on the same machine, which has no graphics card, so compare the columns and not the absolute values. Medians of 5 to 8 starts with an empty cache.
 
-| | Before | After | |
-| --- | --- | --- | --- |
-| First content on screen | 192 ms | 184 ms | same |
-| Practice usable | 142 ms | 225 ms | +83 ms |
-| Practice usable, processor at a third | 448 ms | 594 ms | +146 ms |
-| Time the page is blocked, processor at a third | 1144 ms | 759 ms | −34% |
-| Start without a network | 92 ms | 212 ms | +120 ms |
-| Opening the Controller Lab, picture there | 296 ms | 308 ms | same within the spread |
-| Start of the single file | 217 ms | 245 ms | +28 ms, the ranges overlap |
-| Scripts on the first visit | 768 kB | 865 kB | +13% |
-| Styles on the first visit | 51 kB | 43 kB | −16% |
-| Requests on the first visit | 13 | 59 | |
-| Memory on Practice | 9.3 MB | 11.4 MB | +2.1 MB |
-| Memory in the Controller Lab | 11.6 MB | 14.1 MB | +2.5 MB |
-| Middle frame time, processor at a third | 16.7 ms | 16.7 ms | same |
-| Work per frame | 5.1 ms | 4.8 ms | same |
+|                                                | Before  | After   |                            |
+| ---------------------------------------------- | ------- | ------- | -------------------------- |
+| First content on screen                        | 192 ms  | 184 ms  | same                       |
+| Practice usable                                | 142 ms  | 225 ms  | +83 ms                     |
+| Practice usable, processor at a third          | 448 ms  | 594 ms  | +146 ms                    |
+| Time the page is blocked, processor at a third | 1144 ms | 759 ms  | −34%                       |
+| Start without a network                        | 92 ms   | 212 ms  | +120 ms                    |
+| Opening the Controller Lab, picture there      | 296 ms  | 308 ms  | same within the spread     |
+| Start of the single file                       | 217 ms  | 245 ms  | +28 ms, the ranges overlap |
+| Scripts on the first visit                     | 768 kB  | 865 kB  | +13%                       |
+| Styles on the first visit                      | 51 kB   | 43 kB   | −16%                       |
+| Requests on the first visit                    | 13      | 59      |                            |
+| Memory on Practice                             | 9.3 MB  | 11.4 MB | +2.1 MB                    |
+| Memory in the Controller Lab                   | 11.6 MB | 14.1 MB | +2.5 MB                    |
+| Middle frame time, processor at a third        | 16.7 ms | 16.7 ms | same                       |
+| Work per frame                                 | 5.1 ms  | 4.8 ms  | same                       |
 
 What I found while looking into the slower start:
 

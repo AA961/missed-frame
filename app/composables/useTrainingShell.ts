@@ -1,4 +1,4 @@
-import { reactive } from 'vue'
+import { reactive } from "vue";
 
 /** What the frame around the pages has to know about the trainer, without loading the trainer for it. */
 const shell = reactive({
@@ -6,5 +6,5 @@ const shell = reactive({
   isReady: false,
   /** The page menu makes room for the stage while you practise. */
   hasNav: true,
-})
-export const useTrainingShell = () => shell
+});
+export const useTrainingShell = () => shell;

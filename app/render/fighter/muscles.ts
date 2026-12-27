@@ -50,4 +50,4 @@ vec3 bent(vec3 surface, vec3 normal, vec2 slope, float face) {
   vec3 grad = sign(area) * (slope.x * r1 + slope.y * r2);
   return normalize(abs(area) * normal - grad);
 }
-`
+`;

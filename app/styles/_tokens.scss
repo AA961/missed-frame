@@ -1,6 +1,57 @@
 :root,
-[data-look='graphite'] {
+[data-look="dojo"] {
   color-scheme: dark;
+  --bg: #3b0d1a;
+  --surface: #270811;
+  --raised: #56182a;
+  --line: #56182a;
+  --line-strong: #7d3345;
+  --text: #fbeee3;
+  --muted: #e3bcb5;
+  --accent: #6fe3dc;
+  --on-accent: #062826;
+
+  // What a colour means.
+  --expected: #6fe3dc;
+  --correct: #6fe3dc;
+  --hold: #fbeee3;
+  --release: #ffbe82;
+  --wrong: #ffb199;
+  --electric: #6fe3dc;
+  --perfect: #ffd98a;
+  --on-state: #270811;
+
+  --series-1: #6fe3dc;
+  --series-2: #f2704a;
+
+  // The hands stand on a dark grey desk, where see-through fingers are easy to follow.
+  --desk: #1c2228;
+  --desk-text: #e9eff3;
+  --desk-chip: #14181c;
+
+  --body: "Saira", "Segoe UI", sans-serif;
+  --condensed: "Saira Condensed", "Arial Narrow", sans-serif;
+  --radius: 6px;
+  --gap: 12px;
+}
+// The other themes share one set of state colours, which sits well on dark grey and blue.
+[data-look="graphite"],
+[data-look="midnight"],
+[data-look="crimson"],
+[data-look="gold"],
+[data-look="mono"] {
+  --expected: #35c6e8;
+  --correct: #a3e635;
+  --hold: #6b9bff;
+  --release: #f5a524;
+  --wrong: #ff5470;
+  --electric: #4f8cff;
+  --perfect: #f2c14e;
+  --on-state: #0b1116;
+  --series-1: #338ced;
+  --series-2: #e76624;
+}
+[data-look="graphite"] {
   --bg: #0d1013;
   --surface: #14181c;
   --raised: #1c2228;
@@ -10,34 +61,48 @@
   --muted: #9aa8b3;
   --accent: #35c6e8;
   --on-accent: #061317;
-
-  // What a colour means stays the same in every theme.
-  --expected: #35c6e8;
-  --correct: #a3e635;
-  --hold: #6b9bff;
-  --release: #f5a524;
-  --wrong: #ff5470;
-  --electric: #4f8cff;
-  --perfect: #f2c14e;
-  --on-state: #0b1116;
-
-  --series-1: #338ced;
-  --series-2: #e76624;
-
-  --body: 'Saira', 'Segoe UI', sans-serif;
-  --condensed: 'Saira Condensed', 'Arial Narrow', sans-serif;
-  --radius: 4px;
-  --gap: 12px;
 }
-[data-look='midnight'] {
-  --bg: #0a0f1c; --surface: #10172a; --raised: #19223d; --line: #28345a; --line-strong: #43538a; --text: #e8edff; --muted: #9aa7ca; --accent: #7aa8ff; --on-accent: #08122a;
+[data-look="midnight"] {
+  --bg: #0a0f1c;
+  --surface: #10172a;
+  --raised: #19223d;
+  --line: #28345a;
+  --line-strong: #43538a;
+  --text: #e8edff;
+  --muted: #9aa7ca;
+  --accent: #7aa8ff;
+  --on-accent: #08122a;
 }
-[data-look='crimson'] {
-  --bg: #120a0c; --surface: #1a1013; --raised: #261619; --line: #3f252b; --line-strong: #6b3f48; --text: #f7eaec; --muted: #bd9fa5; --accent: #f0647c; --on-accent: #23060c;
+[data-look="crimson"] {
+  --bg: #120a0c;
+  --surface: #1a1013;
+  --raised: #261619;
+  --line: #3f252b;
+  --line-strong: #6b3f48;
+  --text: #f7eaec;
+  --muted: #bd9fa5;
+  --accent: #f0647c;
+  --on-accent: #23060c;
 }
-[data-look='gold'] {
-  --bg: #0b0a08; --surface: #14120e; --raised: #1f1b14; --line: #383122; --line-strong: #62563a; --text: #f4eddd; --muted: #ada289; --accent: #dcb14a; --on-accent: #1b1403;
+[data-look="gold"] {
+  --bg: #0b0a08;
+  --surface: #14120e;
+  --raised: #1f1b14;
+  --line: #383122;
+  --line-strong: #62563a;
+  --text: #f4eddd;
+  --muted: #ada289;
+  --accent: #dcb14a;
+  --on-accent: #1b1403;
 }
-[data-look='mono'] {
-  --bg: #0b0b0b; --surface: #131313; --raised: #1e1e1e; --line: #313131; --line-strong: #565656; --text: #eeeeee; --muted: #a3a3a3; --accent: #f0f0f0; --on-accent: #0b0b0b;
+[data-look="mono"] {
+  --bg: #0b0b0b;
+  --surface: #131313;
+  --raised: #1e1e1e;
+  --line: #313131;
+  --line-strong: #565656;
+  --text: #eeeeee;
+  --muted: #a3a3a3;
+  --accent: #f0f0f0;
+  --on-accent: #0b0b0b;
 }

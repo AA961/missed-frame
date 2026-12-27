@@ -11,21 +11,21 @@ How sure we are:
 
 ## Values
 
-| What | Value | How sure | Source |
-| --- | --- | --- | --- |
-| Game speed | 60 frames per second, 16.67 ms each | verified | [Mishima Dojo: Frames and judging](https://mishimaryu.com/en/guide/frames/) |
-| Electric | Down-forward and the punch on the same frame | verified | [Wavu Wiki: Kazuya movelist](https://wavu.wiki/t/Kazuya_movelist) |
-| Fastest electric, full motion | i14: 11 frame attack after 3 motion frames | verified | [Wavu Wiki: Kazuya movelist](https://wavu.wiki/t/Kazuya_movelist) |
-| Fastest electric, Kazuya and Devil Jin shortcut | i13: 11 frame attack after 2 motion frames | verified | [Wavu Wiki: Kazuya movelist](https://wavu.wiki/t/Kazuya_movelist) |
-| Crouch dash | Recovers in full crouch at frame 20 | verified | [Wavu Wiki: Kazuya movelist](https://wavu.wiki/t/Kazuya_movelist) |
-| Wind God Fist window | Punch 1 to 19 frames after down-forward | community | [Tekken History: PEWGF trainer](https://tekkenhistory.com/en/pewgf) |
-| Backdash cancel | Frame 11 to 13, best at 12 to 13 | community | [Mishima Dojo: Backdash](https://mishimaryu.com/en/guide/backdash/) |
-| Full backdash | 0.638 m average of five Mishima-style fighters | community | [Mishima Dojo: Backdash](https://mishimaryu.com/en/guide/backdash/) |
-| Backdash without a cancel | 26 frames, still being checked by the source | community | [Mishima Dojo: Backdash](https://mishimaryu.com/en/guide/backdash/) |
-| Throw break window | About 20 frames | community | [tekken8.pages.dev: throw breaks](https://tekken8.pages.dev/) |
-| Double tap window | 20 frames | target | Training value chosen for this app |
-| Length of each tap in a drill | Shown on every technique page | target | Training value chosen for this app |
-| Dash, run, sidestep and crouch dash distance | Chosen to look right | approximate | Training value chosen for this app |
+| What                                            | Value                                          | How sure    | Source                                                                      |
+| ----------------------------------------------- | ---------------------------------------------- | ----------- | --------------------------------------------------------------------------- |
+| Game speed                                      | 60 frames per second, 16.67 ms each            | verified    | [Mishima Dojo: Frames and judging](https://mishimaryu.com/en/guide/frames/) |
+| Electric                                        | Down-forward and the punch on the same frame   | verified    | [Wavu Wiki: Kazuya movelist](https://wavu.wiki/t/Kazuya_movelist)           |
+| Fastest electric, full motion                   | i14: 11 frame attack after 3 motion frames     | verified    | [Wavu Wiki: Kazuya movelist](https://wavu.wiki/t/Kazuya_movelist)           |
+| Fastest electric, Kazuya and Devil Jin shortcut | i13: 11 frame attack after 2 motion frames     | verified    | [Wavu Wiki: Kazuya movelist](https://wavu.wiki/t/Kazuya_movelist)           |
+| Crouch dash                                     | Recovers in full crouch at frame 20            | verified    | [Wavu Wiki: Kazuya movelist](https://wavu.wiki/t/Kazuya_movelist)           |
+| Wind God Fist window                            | Punch 1 to 19 frames after down-forward        | community   | [Tekken History: PEWGF trainer](https://tekkenhistory.com/en/pewgf)         |
+| Backdash cancel                                 | Frame 11 to 13, best at 12 to 13               | community   | [Mishima Dojo: Backdash](https://mishimaryu.com/en/guide/backdash/)         |
+| Full backdash                                   | 0.638 m average of five Mishima-style fighters | community   | [Mishima Dojo: Backdash](https://mishimaryu.com/en/guide/backdash/)         |
+| Backdash without a cancel                       | 26 frames, still being checked by the source   | community   | [Mishima Dojo: Backdash](https://mishimaryu.com/en/guide/backdash/)         |
+| Throw break window                              | About 20 frames                                | community   | [tekken8.pages.dev: throw breaks](https://tekken8.pages.dev/)               |
+| Double tap window                               | 20 frames                                      | target      | Training value chosen for this app                                          |
+| Length of each tap in a drill                   | Shown on every technique page                  | target      | Training value chosen for this app                                          |
+| Dash, run, sidestep and crouch dash distance    | Chosen to look right                           | approximate | Training value chosen for this app                                          |
 
 ## How each result is decided
 
