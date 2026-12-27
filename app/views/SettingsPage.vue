@@ -93,7 +93,7 @@ const testSound = (): void => {
 const message = ref("");
 const exportAll = (): void =>
   saveFile(
-    `tekken-lab-backup-${new Date().toISOString().slice(0, 10)}.json`,
+    `missed-frame-backup-${new Date().toISOString().slice(0, 10)}.json`,
     training.exportAll(state),
   );
 const importAll = async (): Promise<void> => {

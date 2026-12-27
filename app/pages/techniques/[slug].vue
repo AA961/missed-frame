@@ -49,7 +49,7 @@ const isAbbrInName = technique.name
   .includes(technique.abbr.toLowerCase());
 
 usePublicPage({
-  title: `${technique.name}${isAbbrInName ? "" : ` (${technique.abbr})`} in Tekken 8: input, timing, mistakes | Tekken Execution Lab`,
+  title: `${technique.name}${isAbbrInName ? "" : ` (${technique.abbr})`} in Tekken 8: input, timing, mistakes | Missed Frame`,
   description: `${technique.purpose} How to do it in Tekken 8 on keyboard and controller, frame by frame, with the usual mistakes.`,
   trail: [
     { name: "Start", path: "/" },

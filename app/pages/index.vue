@@ -14,12 +14,11 @@ definePageMeta({ layout: "landing" });
 const description =
   "Practise Tekken 8 Korean backdash, wavedash and electrics in your browser. Every key or button press is checked frame by frame, with slow replays, 3D hands and coaching. Works offline.";
 usePublicPage({
-  title:
-    "Tekken Execution Lab: practise Korean backdash, wavedash and electrics",
+  title: "Missed Frame: practise Tekken 8 backdash, wavedash and electrics",
   description,
   data: {
     "@type": "WebApplication",
-    name: "Tekken Execution Lab",
+    name: "Missed Frame",
     description,
     applicationCategory: "GameApplication",
     operatingSystem: "Any with a modern browser",

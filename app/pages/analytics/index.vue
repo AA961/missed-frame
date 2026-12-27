@@ -3,7 +3,7 @@ import { useTrainingShell } from "@/composables/useTrainingShell";
 import ProgressPage from "@/views/ProgressPage.vue";
 
 definePageMeta({ layout: "training", needsTrainer: true });
-useHead({ title: "Analytics | Tekken Execution Lab" });
+useHead({ title: "Analytics | Missed Frame" });
 const shell = useTrainingShell();
 </script>
 

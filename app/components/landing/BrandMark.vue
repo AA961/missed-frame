@@ -4,7 +4,7 @@
       <path class="mint" d="M16 1h9L9.5 27H0zM30.500 1h9.500L24.500 27H15z" />
       <path class="ivory" d="M37 11.500 44 21v6H28z" />
     </svg>
-    <span>Tekken <em>Execution Lab</em></span>
+    <span>Missed <em>Frame</em></span>
   </span>
 </template>
 

@@ -1,6 +1,6 @@
 import { useHead, useRoute, useRuntimeConfig, useSeoMeta } from "#imports";
 
-const SITE_NAME = "Tekken Execution Lab";
+const SITE_NAME = "Missed Frame";
 
 interface PublicPage {
   title: string;

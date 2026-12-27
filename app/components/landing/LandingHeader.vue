@@ -14,7 +14,7 @@ const isOpen = ref(false);
 
 <template>
   <header class="bar wrap" @keydown.escape="isOpen = false">
-    <NuxtLink to="/" class="brand" aria-label="Tekken Execution Lab, start page"
+    <NuxtLink to="/" class="brand" aria-label="Missed Frame, start page"
       ><BrandMark
     /></NuxtLink>
     <button

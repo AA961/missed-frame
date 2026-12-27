@@ -1,10 +1,10 @@
-# Tekken Execution Lab
+# Missed Frame
 
 A keyboard trainer for Tekken 8 movement and execution: Korean backdash, wavedash, electrics, dash block, throw breaks and more. It runs on your computer, needs no account and sends nothing anywhere. Unofficial fan tool, not connected to Bandai Namco. It never sends keys to the game.
 
 ## Start it
 
-**The quick way.** Double-click `Tekken Lab.html`, which sits next to this folder. Chrome or Edge works best. Nothing has to be installed.
+**The quick way.** Double-click `Missed Frame.html`, which sits next to this folder. Chrome or Edge works best. Nothing has to be installed.
 
 **From the source.** Install [Node.js](https://nodejs.org) 22.22.3 or newer, open a terminal in this folder, then:
 

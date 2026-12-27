@@ -67,7 +67,7 @@ The old Vue version used the same file name for its worker and the same kind of 
 
 ## Moving your data
 
-A browser keeps settings and results per address. These four are all separate, even on one computer: `Tekken Lab.html` opened with a double click, the old Vue site, `localhost:3000`, and the published site.
+A browser keeps settings and results per address. These four are all separate, even on one computer: `Missed Frame.html` opened with a double click, the old Vue site, `localhost:3000`, and the published site.
 
 1. In the old place: Settings, Data, **Export everything**.
 2. In the new place: Settings, Data, **Import a backup**, and choose the file.

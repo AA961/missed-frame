@@ -42,7 +42,7 @@ const practiceLink = {
 };
 
 usePublicPage({
-  title: `${name} execution practice for Tekken 8 | Tekken Execution Lab`,
+  title: `${name} execution practice for Tekken 8 | Missed Frame`,
   description: `${note} ${techniques.length} Tekken 8 techniques to practise, with inputs and frame targets.`,
   trail: [
     { name: "Start", path: "/" },

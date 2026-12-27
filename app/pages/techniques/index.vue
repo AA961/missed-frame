@@ -7,7 +7,7 @@ import { TECHNIQUES } from "@/techniques/library";
 definePageMeta({ layout: "training", needsTrainer: true });
 usePublicPage({
   title:
-    "Tekken 8 technique library: movement, Korean backdash, electrics | Tekken Execution Lab",
+    "Tekken 8 technique library: movement, Korean backdash, electrics | Missed Frame",
   description: `${TECHNIQUES.length} Tekken 8 inputs to learn and practise, from forward dash and Korean backdash to wavedash and Perfect Electric. Inputs, frame targets and common mistakes for each.`,
   trail: [
     { name: "Start", path: "/" },

@@ -16,7 +16,7 @@ const hasHome = router.resolve("/").matched.length > 0;
       :to="hasHome ? '/' : undefined"
       ><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M13.5 2 4 14h6l-1.5 8L19 9.5h-6.5z" fill="currentColor" /></svg
-      ><span>Execution Lab</span></component
+      ><span>Missed Frame</span></component
     >
     <nav aria-label="Main">
       <RouterLink

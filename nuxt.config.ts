@@ -48,7 +48,7 @@ export default defineNuxtConfig({
   app: {
     head: {
       htmlAttrs: { lang: "en" },
-      title: "Tekken Execution Lab",
+      title: "Missed Frame",
       meta: [
         {
           name: "viewport",

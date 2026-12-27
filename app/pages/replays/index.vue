@@ -3,7 +3,7 @@ import { useTrainingShell } from "@/composables/useTrainingShell";
 import ReplaysPage from "@/views/ReplaysPage.vue";
 
 definePageMeta({ layout: "training", needsTrainer: true });
-useHead({ title: "Replays | Tekken Execution Lab" });
+useHead({ title: "Replays | Missed Frame" });
 const shell = useTrainingShell();
 </script>
 

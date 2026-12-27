@@ -9,7 +9,7 @@ import LandingLink from "./LandingLink.vue";
     <div class="words">
       <h2 id="finale-title">One more try</h2>
       <p>Pick up where you left off.</p>
-      <LandingLink to="/practice" kind="button">Enter the Lab</LandingLink>
+      <LandingLink to="/practice" kind="button">Start practising</LandingLink>
     </div>
   </section>
 </template>

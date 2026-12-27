@@ -4,7 +4,7 @@ import { useTrainingShell } from "@/composables/useTrainingShell";
 import PracticePage from "@/views/PracticePage.vue";
 
 definePageMeta({ layout: "training", needsTrainer: true });
-useHead({ title: "Practice | Tekken Execution Lab" });
+useHead({ title: "Practice | Missed Frame" });
 useDeepLink();
 const shell = useTrainingShell();
 </script>

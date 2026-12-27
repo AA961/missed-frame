@@ -3,7 +3,7 @@ import { useTrainingShell } from "@/composables/useTrainingShell";
 import SettingsPage from "@/views/SettingsPage.vue";
 
 definePageMeta({ layout: "training", needsTrainer: true });
-useHead({ title: "Settings | Tekken Execution Lab" });
+useHead({ title: "Settings | Missed Frame" });
 const shell = useTrainingShell();
 </script>
 

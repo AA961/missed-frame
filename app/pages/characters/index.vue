@@ -5,7 +5,7 @@ import { slugOfCharacter } from "@/techniques/slugs";
 import { CHARACTERS } from "@/types/technique";
 
 usePublicPage({
-  title: "Tekken 8 characters you can train | Tekken Execution Lab",
+  title: "Tekken 8 characters you can train | Missed Frame",
   description:
     "Execution practice for Kazuya, Reina, Devil Jin, Jin and Heihachi, plus the movement every Tekken 8 fighter shares. See which electric inputs each of them has.",
   trail: [

@@ -6,8 +6,8 @@ const isMissing = computed(() => error.status === 404);
 useHead({
   title: () =>
     isMissing.value
-      ? "Page not found | Tekken Execution Lab"
-      : "Something went wrong | Tekken Execution Lab",
+      ? "Page not found | Missed Frame"
+      : "Something went wrong | Missed Frame",
   meta: [{ name: "robots", content: "noindex" }],
 });
 const isDev = import.meta.dev;
